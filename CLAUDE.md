@@ -30,7 +30,7 @@ client/src/pages/        # one file per page: Recipes, MyIngredients, Suggestion
 client/src/components/   # reusable UI pieces
 server/src/routes/       # Express routers, one per resource (recipes, pantry-items, suggestions)
 server/src/services/     # business logic (matching and ordering for suggestions lives here)
-server/prisma/           # schema.prisma, migrations, seed for starter recipes
+server/prisma/           # schema.prisma and migrations
 docs/                    # problem-statement.md, PRD.md
 Templates/               # course templates – do not edit
 ```
