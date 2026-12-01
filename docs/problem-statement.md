@@ -31,7 +31,7 @@ suggests one or more dishes they can cook with those ingredients, and shows firs
 ingredients that will go bad soonest, so food is used before it is wasted.
 
 ## 4. Why now / why us?
-All of us cook for ourselves and have thrown food away. The core is small enough for a 9-week course (recipes
+_TODO: does the team cook for itself and waste food? (In the PRD interview on 01/12 nobody could recall a specific incident yet.)_ The core is small enough for a 9-week course (recipes
 and ingredients are simple data), and the suggestion logic makes it more than a basic CRUD app.
 _TODO: can it continue into EXE101?_
 
