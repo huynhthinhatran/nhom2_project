@@ -12,8 +12,12 @@
 | Thiện | _TODO_ | Security & DevOps lead |
 
 ## 1. Who is the user?
-Students who live in a dorm or a rented room and cook for themselves a few times a week, with a small fridge and
-a small budget. _TODO: confirm with the team (e.g. FPT University Da Nang students)._
+Students who live in a dorm or a rented room, with a small fridge and a small budget:
+- **Primary – occasional cooks:** cook for themselves a few times a week, so food stays in the fridge longer.
+- **Secondary – beginners:** want to cook but know few dishes.
+
+**Assumption:** no target user has been interviewed yet. _TODO: confirm with the team (e.g. FPT University Da Nang
+students)._
 
 ## 2. What is their pain?
 - They buy vegetables, eggs and meat, then forget what is in the fridge. Food goes bad and is thrown away,
@@ -43,8 +47,11 @@ _TODO: can it continue into EXE101?_
 5. Remove or update the ingredients I used.
 
 ## 6. Risks and open questions
-- **Matching names:** "trứng" vs "trứng gà" vs "egg" – how do we match ingredients between recipes and the fridge?
-- **Empty start:** a new user has no recipes, so there is nothing to suggest. Do we add some sample recipes?
-- **What is "soon to go bad"?** We need a clear rule (e.g. expires within N days).
-- **Partial match:** do we suggest a dish if one ingredient is missing?
-- Users may forget to update their ingredient list, so suggestions become wrong.
+Answered in the PRD interview:
+- **Matching names** _(answered)_: exact match after cleanup, plus a team synonym list ("trứng" = "trứng gà").
+- **Empty start** _(answered)_: yes, read-only starter recipes. How many and who writes them is still open.
+- **What is "soon to go bad"?** _(answered)_: no threshold needed; complete dishes come first, then soonest expiry, then name.
+- **Partial match** _(answered)_: yes, at most one missing ingredient, with a clear note.
+
+Still a risk: users may forget to update their ingredient list, so suggestions become wrong.
+See `docs/PRD.md` (sections 3, 8 and 9) for the full rules and the remaining risks and open questions.
