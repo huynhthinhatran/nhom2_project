@@ -2,7 +2,7 @@
 
 > Individual. One entry per week from Session 3. Template: `Templates/AI_Engineering_Log_template.md`.
 
-### 2026-12-02 – US-02 Manage my ingredients (pair: Tân + <partner>)
+### 2026-12-02 – US-02 Manage my ingredients (solo, no pair)
 - **Goal:** build US-02 (list ingredients with expiry dates: add, edit date, delete) with the Plan → Build → Verify
   loop, one small commit per plan step.
 - **Key prompt(s):**
@@ -12,12 +12,12 @@
   - "Implement only step N of the plan in docs/notes/us-02.md. Stop after it and tell me how to verify it."
 - **What the agent did:** branch `feat/us-02-my-ingredients`, 6 commits: plan notes, `PantryItem` model + migration,
   `/api/pantry-items` (zod validation, 400/404), client API + date formatter, My Ingredients page with a
-  Recipes / My Ingredients switch. PR: #<number>.
+  Recipes / My Ingredients switch.
 - **What I checked:**
-  - Read the plan against the AC before any code was written.
-  - Read `git diff` after every step; ran `git diff main...HEAD | grep console.log` before pushing (nothing found).
-  - AC1–AC4 by hand in the browser, including reload (F5); API errors with curl (empty date, 30/02/2026 → 400,
-    unknown id → 404).
+  - Ran `npx prisma migrate dev` on my PC: "Already in sync", no new migration, so the migration matches the schema.
+  - Ran the app on my PC (`npm run dev`) and checked AC1–AC4 in the browser with the agent: all pass, including
+    after reload. The date picker shows dd/mm/yyyy on my Vietnamese Windows.
+  - API errors: empty date, 30/02/2026 and empty name → 400; edit of an unknown id → 404.
 - **What was wrong / what I changed:**
   - The first plan added `react-router-dom` for two pages. Rejected: new dependency not needed; a tab state is enough.
   - The plan moved `send`/`readError` out of `api/recipes.ts` into a shared file. Rejected: refactor of a US-01 file,
@@ -28,6 +28,8 @@
     items are reported as missing).
   - `.gitignore` had a line `logs`, so this file would never be committed. Removed that line (`*.log` still ignores
     real log files).
+  - My own mistakes: pasting commands into Git Bash added `^[[200~` and the command failed (I now type them);
+    PowerShell blocked `npm` scripts (used Git Bash instead); an old `npm run dev` kept port 3000 busy.
 - **What I learned:** fixing the plan took minutes; the `DateTime` mistake would have caused off-by-one-day bugs
   in US-03 and US-04 that are hard to find later.
 - **Rule added to CLAUDE.md:** "Implement one plan step at a time. Stop after each step and say how to verify it."
