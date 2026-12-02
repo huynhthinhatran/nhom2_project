@@ -10,10 +10,11 @@ import { MAX_INT } from './recipe-schema.js'
 
 export const pantryItemsRouter = Router()
 
+// Ids start at 1, so "0" is rejected here without a database query.
 function parseId(value: string): number | null {
   if (!/^\d+$/.test(value)) return null
   const id = Number(value)
-  return id <= MAX_INT ? id : null
+  return id >= 1 && id <= MAX_INT ? id : null
 }
 
 function parseBody(req: Request, res: Response): PantryItemInput | null {
