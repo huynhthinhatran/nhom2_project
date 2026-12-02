@@ -1,0 +1,29 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Recipe {
+  id              Int                @id @default(autoincrement())
+  name            String
+  cookTimeMinutes Int?
+  servings        Int?
+  steps           String
+  isStarter       Boolean            @default(false)
+  createdAt       DateTime           @default(now())
+  ingredients     RecipeIngredient[]
+}
+
+model RecipeIngredient {
+  id       Int    @id @default(autoincrement())
+  recipeId Int
+  name     String
+  amount   String @default("")
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@index([recipeId])
+}
