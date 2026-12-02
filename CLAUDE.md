@@ -59,3 +59,7 @@ Templates/               # course templates – do not edit
 - Never commit to `main`, never `git push --force`. Work on a feature branch.
 - Never read, print, create or edit `.env`. Put example values in `.env.example`.
 - If the PRD is unclear or conflicts with a request, stop and ask.
+- Implement one plan step at a time. Stop after each step and say how to verify it.
+- Commit new files with `git add -A`, not `git commit -am` (it skips new files). Check `git status` after committing.
+- Do not refactor or restyle files that the current story does not need. List such ideas as follow-ups.
+- Keep the approved plan and progress for each story in `docs/notes/us-XX.md`.
