@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
+    "@playwright/test": "^1.65.2",
     "concurrently": "^10.0.7",
     "eslint": "^10.0.0",
     "eslint-plugin-react-hooks": "^7.1.1",
