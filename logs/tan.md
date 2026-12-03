@@ -33,3 +33,19 @@
 - **What I learned:** fixing the plan took minutes; the `DateTime` mistake would have caused off-by-one-day bugs
   in US-03 and US-04 that are hard to find later.
 - **Rule added to CLAUDE.md:** "Implement one plan step at a time. Stop after each step and say how to verify it."
+
+### 2026-12-03 – US-02 review and US-05 Starter recipes (solo)
+- **Goal:** finish Lab 03: close the US-02 review, merge the open PRs, and deliver a second Must story (US-05).
+- **Review of US-02 (PR #5, reviewer Tùng):** 4 line comments (2 questions, 2 suggestions). Fixed 3 in separate
+  commits (strict YYYY-MM-DD regex in `formatDate`, shared list CSS with `.recipe-list`, `parseId` rejects id 0) and
+  answered the 4th (tab state on reload is kept in memory on purpose; URL hash is a follow-up).
+- **What the agent got wrong:** its first CSS fix for the review deleted the wrong block, so `.recipe-name` got
+  `white-space: pre-wrap` and `.pantry-name` lost `flex: 1`. Caught by reading `git diff` before pushing; rebuilt the commit.
+- **US-05 plan changes:** the draft added an `isStarter` column, but it already existed from US-01 → removed.
+  The draft used a `seed.ts` script → changed to a SQL migration so every new database gets the 3 starter recipes.
+  The starter check runs before the body check, so PUT/DELETE on a starter recipe always returns 403 and writes nothing.
+- **What I checked:** AC1–AC3 of US-05 on a fresh database (3 starters, no Edit/Delete, 403 + recipe unchanged);
+  `isStarter` sent by a client is ignored. AC4 needs US-03 (Suggestions) and is not testable yet.
+- **Team note:** no other member took a story this week, so I did US-02 and US-05 alone and merged my own PRs
+  after the US-02 review; US-05 had no reviewer.
+- **What I learned:** read the whole diff even for "small" CSS fixes; check the existing schema before planning a migration.
