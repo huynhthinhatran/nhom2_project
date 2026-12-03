@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --env-file=.env src/index.ts",
-    "lint": "eslint ."
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "lint": "eslint .",
+    "test": "vitest run"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",

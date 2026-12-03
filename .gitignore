@@ -158,3 +158,6 @@ vite.config.ts.timestamp-*
 !.env.example
 *.db
 *.db-journal
+
+# Test env: only holds DATABASE_URL="file:./test.db" (no secrets), needed by CI
+!server/.env.test
