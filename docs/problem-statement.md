@@ -6,8 +6,8 @@
 ## Team
 | Name | Student ID | Starting role |
 |------|-----------|---------------|
-| Phạm Hồng Nhật Tân | DE201155 | Product/Spec owner |
-| Trân | _TODO_ | Tech lead |
+| Phạm Hồng Nhật Tân |  | Product/Spec owner |
+| Trân | _TODO_ | Tech lead 
 | Tùng | _TODO_ | QA/Test lead + Reviewer |
 | Thiện | _TODO_ | Security & DevOps lead |
 
