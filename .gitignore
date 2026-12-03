@@ -161,3 +161,8 @@ vite.config.ts.timestamp-*
 
 # Test env: only holds DATABASE_URL="file:./test.db" (no secrets), needed by CI
 !server/.env.test
+
+# Test output
+server/prisma/test.db*
+test-results/
+playwright-report/
