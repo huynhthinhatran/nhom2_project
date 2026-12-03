@@ -51,12 +51,14 @@ fieldset {
   margin-bottom: 8px;
 }
 
-.recipe-list {
+.recipe-list,
+.pantry-list {
   padding: 0;
   list-style: none;
 }
 
-.recipe-list li {
+.recipe-list li,
+.pantry-list li {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -65,7 +67,8 @@ fieldset {
   border-bottom: 1px solid #ddd;
 }
 
-.recipe-name {
+.recipe-name,
+.pantry-name {
   flex: 1;
   overflow-wrap: anywhere;
 }
@@ -73,4 +76,23 @@ fieldset {
 .pre-wrap {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+nav button[aria-current='page'] {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.pantry-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pantry-fields label {
+  flex: 1 1 200px;
+}
+
+.pantry-list li > form {
+  flex: 1;
 }

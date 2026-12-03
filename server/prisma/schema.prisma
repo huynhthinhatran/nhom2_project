@@ -27,3 +27,10 @@ model RecipeIngredient {
 
   @@index([recipeId])
 }
+
+model PantryItem {
+  id        Int      @id @default(autoincrement())
+  name      String
+  expiresOn String // calendar date as YYYY-MM-DD, no time zone
+  createdAt DateTime @default(now())
+}
