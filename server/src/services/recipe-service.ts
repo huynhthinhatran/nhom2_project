@@ -10,6 +10,12 @@ export function listRecipes() {
   return prisma.recipe.findMany({ include: withIngredients, orderBy: { id: 'desc' } })
 }
 
+// Starter recipes (US-05) are read-only.
+export async function isStarterRecipe(id: number): Promise<boolean> {
+  const recipe = await prisma.recipe.findUnique({ where: { id }, select: { isStarter: true } })
+  return recipe?.isStarter === true
+}
+
 export function getRecipe(id: number) {
   return prisma.recipe.findUnique({ where: { id }, include: withIngredients })
 }

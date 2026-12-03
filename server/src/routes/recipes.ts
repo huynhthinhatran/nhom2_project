@@ -3,6 +3,7 @@ import {
   createRecipe,
   deleteRecipe,
   getRecipe,
+  isStarterRecipe,
   listRecipes,
   updateRecipe,
 } from '../services/recipe-service.js'
@@ -27,6 +28,13 @@ function sendNotFound(res: Response): void {
   res.status(404).json({ error: 'Recipe not found' })
 }
 
+// Checked before the body and before any write, so a starter recipe is never changed.
+async function rejectIfStarter(id: number | null, res: Response): Promise<boolean> {
+  if (id === null || !(await isStarterRecipe(id))) return false
+  res.status(403).json({ error: 'Starter recipes cannot be changed' })
+  return true
+}
+
 recipesRouter.get('/', async (_req, res) => {
   res.json(await listRecipes())
 })
@@ -48,9 +56,10 @@ recipesRouter.post('/', async (req, res) => {
 })
 
 recipesRouter.put('/:id', async (req, res) => {
+  const id = parseId(req.params.id)
+  if (await rejectIfStarter(id, res)) return
   const input = parseBody(req, res)
   if (input === null) return
-  const id = parseId(req.params.id)
   const recipe = id === null ? null : await updateRecipe(id, input)
   if (recipe === null) {
     sendNotFound(res)
@@ -61,6 +70,7 @@ recipesRouter.put('/:id', async (req, res) => {
 
 recipesRouter.delete('/:id', async (req, res) => {
   const id = parseId(req.params.id)
+  if (await rejectIfStarter(id, res)) return
   if (id === null || !(await deleteRecipe(id))) {
     sendNotFound(res)
     return
