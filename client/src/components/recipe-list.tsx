@@ -15,9 +15,14 @@ export function RecipeList({ recipes, onView, onEdit, onDelete }: RecipeListProp
       {recipes.map((recipe) => (
         <li key={recipe.id}>
           <span className="recipe-name">{recipe.name}</span>
+          {recipe.isStarter && <span className="starter-badge">Starter</span>}
           <button type="button" onClick={() => onView(recipe)}>View</button>
-          <button type="button" onClick={() => onEdit(recipe)}>Edit</button>
-          <button type="button" onClick={() => onDelete(recipe)}>Delete</button>
+          {!recipe.isStarter && (
+            <>
+              <button type="button" onClick={() => onEdit(recipe)}>Edit</button>
+              <button type="button" onClick={() => onDelete(recipe)}>Delete</button>
+            </>
+          )}
         </li>
       ))}
     </ul>

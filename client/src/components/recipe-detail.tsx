@@ -11,6 +11,7 @@ export function RecipeDetail({ recipe, onBack, onEdit, onDelete }: RecipeDetailP
   return (
     <article>
       <h2 className="pre-wrap">{recipe.name}</h2>
+      {recipe.isStarter && <p className="starter-badge">Starter recipe – read-only</p>}
       {recipe.cookTimeMinutes !== null && <p>Cook time: {recipe.cookTimeMinutes} minutes</p>}
       {recipe.servings !== null && <p>Servings: {recipe.servings}</p>}
       <h3>Ingredients</h3>
@@ -26,8 +27,12 @@ export function RecipeDetail({ recipe, onBack, onEdit, onDelete }: RecipeDetailP
       <p className="pre-wrap">{recipe.steps}</p>
       <div className="actions">
         <button type="button" onClick={onBack}>Back</button>
-        <button type="button" onClick={onEdit}>Edit</button>
-        <button type="button" onClick={onDelete}>Delete</button>
+        {!recipe.isStarter && (
+          <>
+            <button type="button" onClick={onEdit}>Edit</button>
+            <button type="button" onClick={onDelete}>Delete</button>
+          </>
+        )}
       </div>
     </article>
   )
