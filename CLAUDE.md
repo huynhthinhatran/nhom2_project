@@ -12,7 +12,8 @@ Full spec: `docs/PRD.md` (the source of truth). Problem: `docs/problem-statement
 - Database: Prisma ORM, SQLite locally (`server/prisma/schema.prisma`). PostgreSQL only in Session 9.
 - Validation: zod
 - Monorepo: npm workspaces (`client`, `server`)
-- Tests: not set up yet (planned for Session 4)
+- Tests: Vitest + Supertest (server), Vitest + Testing Library + jsdom (client), Playwright (`e2e/`)
+- CI: GitHub Actions (`.github/workflows/ci.yml`) on every pull request and push to `main`
 
 ## Commands
 Run from the repo root unless noted.
@@ -21,8 +22,16 @@ npm install                                   # install all workspaces
 npm run dev                                   # client on http://localhost:5173 + server on http://localhost:3000
 npm run lint                                  # lint client and server
 cd server && npx prisma migrate dev --name <change>   # after editing schema.prisma
+npm test                                      # unit + API tests in all workspaces
+npm test -w server                            # server API tests only (Vitest + Supertest)
+npm test -w client                            # client tests only (Vitest + jsdom)
+npx playwright install chromium               # once per machine, before the first E2E run
+npm run test:e2e                              # Playwright E2E; starts `npm run dev` (reuses a running one locally)
 ```
-There is no test command yet. Do not invent one.
+- Server tests use `server/.env.test` (`DATABASE_URL="file:./test.db"`). `test.db` is deleted and
+  re-migrated before every run; tests run one file at a time. Never point tests at `dev.db`.
+- E2E tests run against the dev server, so locally they use `dev.db`: keep them read-only or clean up
+  what they create.
 
 ## Project structure
 ```
@@ -31,7 +40,11 @@ client/src/components/   # reusable UI pieces
 server/src/routes/       # Express routers, one per resource (recipes, pantry-items, suggestions)
 server/src/services/     # business logic (matching and ordering for suggestions lives here)
 server/prisma/           # schema.prisma and migrations
-docs/                    # problem-statement.md, PRD.md
+server/test/             # server API tests (*.test.ts) + test DB setup
+client/src/**/*.test.ts(x)   # client tests, next to the file they test
+e2e/                     # Playwright E2E tests (*.spec.ts)
+.github/workflows/       # CI
+docs/                    # problem-statement.md, PRD.md, notes/
 Templates/               # course templates – do not edit
 ```
 
@@ -63,3 +76,4 @@ Templates/               # course templates – do not edit
 - Commit new files with `git add -A`, not `git commit -am` (it skips new files). Check `git status` after committing.
 - Do not refactor or restyle files that the current story does not need. List such ideas as follow-ups.
 - Keep the approved plan and progress for each story in `docs/notes/us-XX.md`.
+- Never change or delete tests to make them pass without asking.
