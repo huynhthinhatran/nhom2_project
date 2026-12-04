@@ -1,0 +1,14 @@
+import { prisma } from '../prisma-client.js'
+import { buildSuggestions, todayInVietnam, type Suggestion } from './suggestion-rules.js'
+
+// US-03: recipes I can cook with my usable ingredients (complete, or missing one).
+export async function listSuggestions(): Promise<Suggestion[]> {
+  const [recipes, pantryItems] = await Promise.all([
+    prisma.recipe.findMany({
+      include: { ingredients: { orderBy: { id: 'asc' } } },
+      orderBy: { id: 'asc' },
+    }),
+    prisma.pantryItem.findMany(),
+  ])
+  return buildSuggestions(recipes, pantryItems, todayInVietnam())
+}
