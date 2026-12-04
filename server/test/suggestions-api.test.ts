@@ -134,9 +134,17 @@ describe('GET /api/suggestions – US-03', () => {
 
   it('AC4: does not suggest a recipe missing two non-basic ingredients', async () => {
     await createRecipe('Test trứng cà chua hành tây', ['trứng', 'cà chua', 'hành tây'])
+    // Positive control: the same pantry with only 1 missing IS suggested, so the endpoint works and
+    // the recipe above is hidden because of the "missing 2" rule, not because nothing is ever returned.
+    await createRecipe('Test trứng cà chua', ['trứng', 'cà chua'])
     await addPantryItem('trứng', FRESH)
 
-    expect(names(await getSuggestions())).not.toContain('Test trứng cà chua hành tây')
+    const suggestions = await getSuggestions()
+
+    expect(names(suggestions)).not.toContain('Test trứng cà chua hành tây')
+    expect(findByName(suggestions, 'Test trứng cà chua')?.missing).toEqual([
+      { name: 'cà chua', reason: 'missing' },
+    ])
   })
 
   it('AC5: reports an expired ingredient as missing with reason "expired"', async () => {
@@ -220,6 +228,23 @@ describe('GET /api/suggestions – US-03', () => {
     await addPantryItem('bơ', FRESH)
 
     expect(await getSuggestions()).toEqual([])
+
+    // Positive control: once "trứng" is added, recipes ARE suggested, and "cà chua" / "bò" are still
+    // reported as missing, so "cà" and "bơ" were really not matched to them.
+    await createRecipe('Test trứng cà chua', ['trứng', 'cà chua'])
+    await createRecipe('Test trứng bò', ['trứng', 'bò'])
+    await addPantryItem('trứng', FRESH)
+
+    const suggestions = await getSuggestions()
+
+    const withTomato = findByName(suggestions, 'Test trứng cà chua')
+    expect(withTomato?.missing).toEqual([{ name: 'cà chua', reason: 'missing' }])
+    expect(withTomato?.matchedIngredients).toEqual([{ name: 'trứng', expiresOn: FRESH }])
+    const withBeef = findByName(suggestions, 'Test trứng bò')
+    expect(withBeef?.missing).toEqual([{ name: 'bò', reason: 'missing' }])
+    expect(withBeef?.matchedIngredients).toEqual([{ name: 'trứng', expiresOn: FRESH }])
+    expect(names(suggestions)).not.toContain('Test cà chua')
+    expect(names(suggestions)).not.toContain('Test bò')
   })
 
   it('AC9: basics never count as missing', async () => {
