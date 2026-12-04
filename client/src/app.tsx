@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { MyIngredientsPage } from './pages/my-ingredients'
 import { RecipesPage } from './pages/recipes'
+import { SuggestionsPage } from './pages/suggestions'
 
-type Page = 'recipes' | 'ingredients'
+type Page = 'recipes' | 'ingredients' | 'suggestions'
 
 export function App() {
   const [page, setPage] = useState<Page>('recipes')
@@ -25,8 +26,17 @@ export function App() {
         >
           My Ingredients
         </button>
+        <button
+          type="button"
+          aria-current={page === 'suggestions' ? 'page' : undefined}
+          onClick={() => setPage('suggestions')}
+        >
+          Suggestions
+        </button>
       </nav>
-      {page === 'recipes' ? <RecipesPage /> : <MyIngredientsPage />}
+      {page === 'recipes' && <RecipesPage />}
+      {page === 'ingredients' && <MyIngredientsPage />}
+      {page === 'suggestions' && <SuggestionsPage />}
     </main>
   )
 }
