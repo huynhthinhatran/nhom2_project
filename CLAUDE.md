@@ -65,6 +65,12 @@ Templates/               # course templates – do not edit
 - Files: kebab-case. React components: PascalCase.
 - The client calls `/api/...` through the Vite proxy. Never hard-code `http://localhost:3000`.
 
+## Automations (details and safety notes: `docs/automations.md`)
+- `/test-and-fix [server|client|<test file>]` – run tests, lint and tsc; fix source code only, max 3 rounds.
+- `@agent-code-reviewer review my branch [against <base>]` – read-only review against the PRD and this file.
+- Playwright MCP (`.mcp.json`) – browser checks on http://localhost:5173; start `npm run dev` first.
+  Screenshots go to `.playwright-mcp/` (not committed).
+
 ## Workflow rules for the agent
 - Before writing code, show a plan and the list of files you will create or change. Wait for approval.
 - Only implement what is asked. List other suggestions separately.
