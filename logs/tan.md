@@ -49,3 +49,24 @@
 - **Team note:** no other member took a story this week, so I did US-02 and US-05 alone and merged my own PRs
   after the US-02 review; US-05 had no reviewer.
 - **What I learned:** read the whole diff even for "small" CSS fixes; check the existing schema before planning a migration.
+
+### 2026-12-04 – Lab 04 Part C: tests for US-01/02/05 and review of the US-03 tests (Spec owner)
+- **Goal:** Tùng set up Vitest/Supertest/Playwright + CI (PR #12). Trân built US-03 test-first and added the E2E
+  main flow and the weak-test fix (PR #13). My part: tests for the stories merged before Lab 04 (US-01, US-02,
+  US-05), and checking the US-03 tests against the acceptance criteria in the PRD.
+- **Key prompt:** "List extra test cases for US-01, US-02 and US-05 that are not covered yet: edge cases,
+  validation errors, not-found, permissions. For each case give: name, input, expected result, and which
+  acceptance criterion it protects. Do not write code yet."
+- **What the agent did:** proposed 21 cases; we kept the ones that protect an AC or a PRD rule and dropped 7
+  (duplicates, tests of zod, a snapshot that only locks in today's markup). Branch `test/us-01-02-05-api`:
+  13 server API tests + 4 client tests. Table with every decision: `docs/notes/test-suite.md`.
+- **What I checked:** for every new test, a temporary bug in the app code made exactly that test red (table in
+  the notes). Server tests pass in 3 random orders, so no test depends on another one's data.
+- **Review of PR #13 (Spec owner):** every US-03 AC has a test. Found a weak check in the E2E test: after the
+  last reload, "the recipe is gone" passes while the list is still loading. Proof: with a bug where Delete only
+  hides the row and never calls the server, the E2E stayed green and the recipe was still in the DB. Waiting
+  for a starter recipe before that check turns it red. Also asked for one test for "basics use the same
+  matching" (e.g. "  Nước Mắm " counts as a basic), which no test covers.
+- **What I learned:** a green test is not proof; breaking the code on purpose shows whether the test can fail.
+  In E2E, a "not visible" check right after a reload is almost always green.
+- **Rule added to CLAUDE.md:** "Never hard-code values from test data in application code."
