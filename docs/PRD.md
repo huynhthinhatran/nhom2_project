@@ -128,7 +128,23 @@ Starter recipes are written by the team in its own words and are read-only.
   same way as my own recipes.
 
 ### Should
-- "I cooked this" button to remove used ingredients.
+- "I cooked this" button to remove used ingredients → specified as **US-06** below.
+
+### US-06 (Should) – "I cooked this"
+**As a** cook, **I want** to mark a suggested dish as cooked, **so that** the ingredients I used leave my list
+without deleting them one by one.
+
+Uses the same name matching and "usable" rules as US-03. A whole pantry item is removed (amounts are free text).
+
+- **AC1:** **Given** I have "trứng" (05/12) and "cà chua" (03/12), and a recipe needs "trứng" + "cà chua" + "muối",
+  **when** I click "I cooked this", **then** "trứng" and "cà chua" are removed from My Ingredients and basics are not touched.
+- **AC2:** **Given** I have "trứng" twice (03/12 and 06/12), **when** I click "I cooked this" on a recipe that needs
+  "trứng", **then** only the 03/12 item (the one the suggestion used) is removed.
+- **AC3:** **Given** my "cà chua" expired yesterday, **when** I click "I cooked this", **then** it is not removed.
+- **AC4:** **Given** a recipe id that does not exist, **when** the request is sent, **then** the API returns 404 and
+  nothing is removed.
+- **AC5:** **Given** I clicked "I cooked this", **when** the request succeeds, **then** I see "Removed: <names>" and the
+  suggestions list is reloaded.
 - Pages usable on a 375 px wide phone screen.
 
 ### Could
