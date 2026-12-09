@@ -25,7 +25,8 @@ function SuggestionCard({ suggestion: s }: { suggestion: Suggestion }) {
       {(soonest !== null || s.isStarter) && (
         <div className="suggestion-card-badges">
           {soonest !== null && (
-            <span className="expiry-badge">
+            // Visual summary only: the same date is read out in the uses list below.
+            <span className="expiry-badge" aria-hidden="true">
               <ClockIcon /> Expires {formatDate(soonest)}
             </span>
           )}
@@ -120,20 +121,23 @@ export function SuggestionsPage() {
         </div>
       ) : (
         <>
-          {/* The API already puts complete recipes first (US-04), so the two groups keep its order. */}
+          {/* The API already puts complete recipes first (US-04), so the two groups keep its order.
+              Group and status line both use `missing === null`, so a card can never disagree with its group. */}
           <SuggestionGroup
             id="ready-heading"
             title="Ready to cook"
             subtitle="Every ingredient is at home"
-            suggestions={suggestions.filter((s) => s.complete)}
+            suggestions={suggestions.filter((s) => s.missing === null)}
           />
           <SuggestionGroup
             id="almost-heading"
             title="Almost there"
             subtitle="Just one ingredient missing"
-            suggestions={suggestions.filter((s) => !s.complete)}
+            suggestions={suggestions.filter((s) => s.missing !== null)}
           />
-          <p className="suggestion-note">Recipes with ingredients that expire soonest come first.</p>
+          <p className="suggestion-note">
+            Within each group, recipes whose ingredients expire soonest come first.
+          </p>
         </>
       )}
     </section>

@@ -161,3 +161,18 @@ Servings, Steps, Expiry date; errors use `role="alert"`; SVG icons are `aria-hid
 Checks after the fixes: client 8/8, server 28/28, lint clean, `tsc -p client` clean, E2E 2/2; no change
 under `server/`, in test files or `package*.json`. Playwright MCP at 375px: recipe form fits (no
 horizontal scroll), labels visible, accessible names confirmed in the accessibility snapshot.
+
+## Code review (`code-reviewer` against `main`, 09/12/2026)
+Verdict: ready for PR, no HIGH findings; all constraints hold. Findings and what we did:
+
+| Finding | Severity | Action |
+|---|---|---|
+| No test for the card UI (groups, amber badge, Starter badge, hidden empty group) | MED | Fixed: new `client/src/pages/suggestions-cards.test.tsx` (4 tests, team-approved; no existing test changed). |
+| Group chosen from `complete`, status line from `missing === null` | MED | Fixed: both use `missing === null` (`suggestions.tsx`), so a card cannot disagree with its group. |
+| Footer text left out "complete first" | LOW | Fixed: "Within each group, recipes whose ingredients expire soonest come first." |
+| Amber badge repeats a date that the uses list already reads out | LOW | Fixed: badge is `aria-hidden` (visual summary only). |
+| "Remove ingredient N" follows row position | LOW | Accepted (meets WCAG 2.5.3); follow-up: name the button after the ingredient. |
+| Mock added then deleted in history; `tsc` failed on the mock commit | LOW | Team decision: **Squash and merge** the PR on GitHub. |
+
+Checks after the review fixes: client 12/12 (8 existing + 4 new), server 28/28, lint clean,
+`tsc -p client` clean, E2E 2/2. No change under `server/`, in existing test files or `package*.json`.
