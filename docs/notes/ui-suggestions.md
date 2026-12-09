@@ -36,7 +36,7 @@ labels, button texts and test selectors stay the same.
 - [x] 2. `client/src/styles/tokens.css` (light mode only): primary, accent, neutrals, semantic
   success/warning/error, focus; 1 font family, 2 heading sizes, 1 body size; spacing 4/8/16/24/32px;
   radius. Import in `client/src/main.tsx` before `index.css`.
-- [ ] 3. Rewrite `client/src/index.css` using only tokens: body, single-column `main`, top tab bar,
+- [x] 3. Rewrite `client/src/index.css` using only tokens: body, single-column `main`, top tab bar,
   buttons with `:focus-visible`, inputs/labels, fieldset, `.error`, recipe/pantry rows, `.starter-badge`,
   suggestion card classes (grid: 1 column on mobile, 2 at ≥ 640px).
 - [ ] 4. Rewrite `client/src/pages/suggestions.tsx` with the card UI. Add `client/src/components/icons.tsx`
@@ -87,3 +87,7 @@ Text pairs need ≥ 4.5:1. Focus ring and input outlines are non-text UI and nee
 - Step 1 done.
 - Step 2 done: `tokens.css` created and imported in `main.tsx` before `index.css`. Nothing uses the
   tokens yet (that is step 3), so the UI looks the same. Client tests 8/8, lint clean.
+- Step 3 done: `index.css` rewritten with tokens only, no markup changes. Grep finds no colour literals
+  outside `tokens.css` and no undefined `var(--...)`. Client tests 8/8, lint clean, E2E 2/2. Suggestion
+  card classes are in place but unused until step 4. Layout-only numbers (1px/2px borders, 720px max
+  width, 640px breakpoint) are not tokens. Plain keywords `transparent`/`currentColor` are used.
