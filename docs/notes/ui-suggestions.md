@@ -39,7 +39,7 @@ labels, button texts and test selectors stay the same.
 - [x] 3. Rewrite `client/src/index.css` using only tokens: body, single-column `main`, top tab bar,
   buttons with `:focus-visible`, inputs/labels, fieldset, `.error`, recipe/pantry rows, `.starter-badge`,
   suggestion card classes (grid: 1 column on mobile, 2 at ≥ 640px).
-- [ ] 4. Rewrite `client/src/pages/suggestions.tsx` with the card UI. Add `client/src/components/icons.tsx`
+- [x] 4. Rewrite `client/src/pages/suggestions.tsx` with the card UI. Add `client/src/components/icons.tsx`
   (small inline SVGs, `aria-hidden`). Keep `fetchSuggestions`, the `useEffect` with the `active` flag, and
   `missingNote()`.
 - [ ] 5. Delete `client/src/components/generated/` (mock data and v0 screen). Grep for leftover references.
@@ -91,3 +91,8 @@ Text pairs need ≥ 4.5:1. Focus ring and input outlines are non-text UI and nee
   outside `tokens.css` and no undefined `var(--...)`. Client tests 8/8, lint clean, E2E 2/2. Suggestion
   card classes are in place but unused until step 4. Layout-only numbers (1px/2px borders, 720px max
   width, 640px breakpoint) are not tokens. Plain keywords `transparent`/`currentColor` are used.
+- Step 4 done: `suggestions.tsx` shows the card UI with the "Ready to cook" / "Almost there" groups
+  (a group is hidden when empty), the amber "Expires" badge (soonest `uses[].expiresOn`), the Starter
+  badge only when `isStarter`, and a status line. Expired missing ingredients use the warning tone.
+  Added `components/icons.tsx` (Clock, Check, Pot; `aria-hidden`). Client tests 8/8, lint clean, no
+  test file changed. `tsc -p client` errors remain only in `components/generated/` (removed in step 5).
