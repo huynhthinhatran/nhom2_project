@@ -4,11 +4,13 @@ The instructor's bug-hunt app (`Instructor/demos/bug-hunt/`, 5 seeded bugs) was 
 use the same method (reproduce → isolate → hypothesise → fix → regression test) on **real bugs from our own repo**
 found on 09/12/2026. Bugs found: 3 real bugs (not out of 5 seeded ones).
 
-| # | Bug | Time |
-|---|-----|------|
-| 1 | Client test fails after merging `main` into PR #14 | ≈5 min |
-| 2 | Cross-site form can empty My Ingredients (`/cooked`, PR #21) | ≈15 min |
-| 3 | "I cooked this" on an incomplete recipe deletes ingredients (PR #21) | ≈20 min |
+| # | Bug | Found by |
+|---|-----|----------|
+| 1 | Client test fails after merging `main` into PR #14 | CI/local test run (predicted by Tùng's review) |
+| 2 | Cross-site form can empty My Ingredients (`/cooked`, PR #21) | AI review |
+| 3 | "I cooked this" on an incomplete recipe deletes ingredients (PR #21) | Trân + AI review |
+
+Time per bug was not measured with a stopwatch, so it is not reported.
 
 ## 1. `recipe-form.test.tsx` red after merging `main` (PR #14)
 1. **Reproduce:** `git merge origin/main` → `npm test -w client` → `Unable to find a label with the text of: Ingredient name`.
