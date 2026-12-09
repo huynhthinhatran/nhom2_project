@@ -1,76 +1,213 @@
+/*
+ * Shared styles. Colours, spacing, type sizes and radius come only from styles/tokens.css.
+ * Layout-only values (border width, max width, breakpoints) are plain numbers.
+ */
+
+/* ---------- Base ---------- */
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-  color: #222;
-  background: #fafaf7;
+  font-family: var(--font-family);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text);
+  background: var(--color-bg);
 }
 
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-3);
+  line-height: var(--line-height-heading);
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: var(--font-size-h1);
+  color: var(--color-primary);
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+}
+
+h3 {
+  font-size: var(--font-size-body);
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+/* ---------- App shell: single column, top tabs (Option A) ---------- */
 main {
   max-width: 720px;
   margin: 0 auto;
-  padding: 16px;
+  padding: var(--space-4) var(--space-3) var(--space-5);
 }
 
+main > h1 {
+  margin-bottom: var(--space-3);
+}
+
+main > nav.actions {
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+}
+
+main > nav.actions button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  padding: var(--space-2) var(--space-3);
+  white-space: nowrap;
+}
+
+/* Narrow phones: tighter tabs so all three fit on one line at 375px. */
+@media (max-width: 420px) {
+  main > nav.actions button {
+    padding: var(--space-2);
+  }
+}
+
+main > nav.actions button:hover {
+  background: transparent;
+  color: var(--color-text);
+}
+
+/* The tab bar scrolls sideways (overflow-x), which clips an outer outline: draw the ring inside. */
+main > nav.actions button:focus-visible {
+  outline-offset: -2px;
+}
+
+main > nav.actions button[aria-current='page'] {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* ---------- Controls ---------- */
 button,
 input,
 textarea {
   font: inherit;
-  padding: 6px 10px;
+  color: inherit;
+}
+
+button {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--color-surface-muted);
+}
+
+button[type='submit'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-weight: 600;
+}
+
+button[type='submit']:hover {
+  background: var(--color-primary);
+  border-color: var(--color-text);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 input,
 textarea {
   width: 100%;
   min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 label {
   display: block;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
+  font-weight: 500;
+}
+
+label > input,
+label > textarea {
+  display: block;
+  margin-top: var(--space-1);
+  font-weight: 400;
 }
 
 fieldset {
-  margin: 0 0 12px;
-  padding: 12px;
-  border: 1px solid #ccc;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 
+legend {
+  padding: 0 var(--space-1);
+  font-weight: 600;
+}
+
+/* ---------- Messages ---------- */
 .error {
-  color: #b00020;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-error-bg);
+  color: var(--color-error);
 }
 
+/* ---------- Layout helpers ---------- */
 .actions,
 .ingredient-row {
   display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.recipe-list,
-.pantry-list {
-  padding: 0;
-  list-style: none;
-}
-
-.recipe-list li,
-.pantry-list li {
-  display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px solid #ddd;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
-.recipe-name,
-.pantry-name {
-  flex: 1;
-  overflow-wrap: anywhere;
+/* Each ingredient row: two labelled fields side by side, Remove aligned with the inputs. */
+.ingredient-row {
+  align-items: flex-end;
+}
+
+.ingredient-row > label {
+  flex: 1 1 140px;
+  margin-bottom: 0;
 }
 
 .pre-wrap {
@@ -78,29 +215,216 @@ fieldset {
   overflow-wrap: anywhere;
 }
 
-nav button[aria-current='page'] {
-  font-weight: bold;
-  text-decoration: underline;
+/* ---------- Recipes and My Ingredients lists ---------- */
+.recipe-list,
+.pantry-list {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.recipe-list li,
+.pantry-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.recipe-list li:last-child,
+.pantry-list li:last-child {
+  border-bottom: 0;
+}
+
+/* A real basis keeps names readable: on narrow screens the buttons wrap to the next line
+   instead of squeezing the name to one letter per line. */
+.recipe-name,
+.pantry-name {
+  flex: 1 1 120px;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pantry-list li > span:not(.pantry-name) {
+  color: var(--color-text-muted);
 }
 
 .pantry-fields {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2) var(--space-3);
 }
 
 .pantry-fields label {
   flex: 1 1 200px;
 }
 
+.pantry-form {
+  margin-bottom: var(--space-3);
+}
+
 .pantry-list li > form {
   flex: 1;
+  margin-bottom: 0;
 }
 
 .starter-badge {
   display: inline-block;
-  padding: 2px 8px;
-  border: 1px solid #888;
-  border-radius: 4px;
-  font-size: 0.85em;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+/* ---------- Suggestions: card grid (Option B) ---------- */
+.suggestion-group {
+  margin-bottom: var(--space-5);
+}
+
+.suggestion-group-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.suggestion-group-header h3 {
+  margin: 0;
+  font-size: var(--font-size-h2);
+}
+
+.suggestion-group-header p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.suggestion-count {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.suggestion-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .suggestion-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.suggestion-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.suggestion-card > strong {
+  font-size: var(--font-size-h2);
+  line-height: var(--line-height-heading);
+  overflow-wrap: anywhere;
+}
+
+.suggestion-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.expiry-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.suggestion-uses {
+  margin: 0;
+  padding-left: var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+}
+
+.status--ok {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.status--missing {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.status--expired {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.status-dot {
+  flex-shrink: 0;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+.empty-state {
+  padding: var(--space-5) var(--space-3);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.empty-state p + p {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.suggestion-note {
+  margin-top: var(--space-4);
+  text-align: center;
+  color: var(--color-text-muted);
 }

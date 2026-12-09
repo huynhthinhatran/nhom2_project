@@ -65,6 +65,11 @@ Templates/               # course templates – do not edit
 - Files: kebab-case. React components: PascalCase.
 - The client calls `/api/...` through the Vite proxy. Never hard-code `http://localhost:3000`.
 
+## UI rules
+- Use only the tokens in client/src/styles/tokens.css for colours and spacing. No hex codes in components.
+- Every input has a visible <label>. Buttons have text or aria-label.
+- Every list page handles loading, error and empty states.
+
 ## Automations (details and safety notes: `docs/automations.md`)
 - `/test-and-fix [server|client|<test file>]` – run tests, lint and tsc; fix source code only, max 3 rounds.
 - `@agent-code-reviewer review my branch [against <base>]` – read-only review against the PRD and this file.
