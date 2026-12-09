@@ -106,14 +106,14 @@ export function RecipeForm({ recipe, onSave, onCancel }: RecipeFormProps) {
         {rows.map((row, index) => (
           <div key={row.key} className="ingredient-row">
             <label>
-              Ingredient name
+              Ingredient name {index + 1}
               <input
                 value={row.name}
                 onChange={(event) => changeRow(row.key, { name: event.target.value })}
               />
             </label>
             <label>
-              Ingredient amount
+              Ingredient amount {index + 1}
               <input
                 placeholder="optional"
                 value={row.amount}

@@ -176,3 +176,15 @@ Verdict: ready for PR, no HIGH findings; all constraints hold. Findings and what
 
 Checks after the review fixes: client 12/12 (8 existing + 4 new), server 28/28, lint clean,
 `tsc -p client` clean, E2E 2/2. No change under `server/`, in existing test files or `package*.json`.
+
+## PR #20 review: numbered ingredient labels (09/12/2026)
+Request: screen readers could not tell ingredient rows apart (every row was "Ingredient name" /
+"Ingredient amount"). Change in `client/src/components/recipe-form.tsx`: visible labels are now
+"Ingredient name N" / "Ingredient amount N" (N = row number, matching "Remove ingredient N").
+The E2E test uses `getByLabel('Ingredient name')` without `exact`, which matches a substring, so it
+still finds the single row it fills. No test file changed. Note for future tests: with two or more rows
+that locator matches several inputs; use `getByLabel('Ingredient name 2')` etc.
+
+Checks: client 12/12, lint clean, `tsc -p client` clean, E2E 2/2. Playwright MCP accessibility snapshot
+with two rows: "Ingredient name 1", "Ingredient amount 1", "Remove ingredient 1", "Ingredient name 2",
+"Ingredient amount 2", "Remove ingredient 2".
