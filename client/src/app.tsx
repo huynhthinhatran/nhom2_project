@@ -11,7 +11,7 @@ export function App() {
   return (
     <main>
       <h1>Recipe Book</h1>
-      <nav className="actions">
+      <nav className="actions" aria-label="Main">
         <button
           type="button"
           aria-current={page === 'recipes' ? 'page' : undefined}

@@ -65,6 +65,11 @@ Templates/               # course templates – do not edit
 - Files: kebab-case. React components: PascalCase.
 - The client calls `/api/...` through the Vite proxy. Never hard-code `http://localhost:3000`.
 
+## UI rules
+- Use only the tokens in client/src/styles/tokens.css for colours and spacing. No hex codes in components.
+- Every input has a visible <label>. Buttons have text or aria-label.
+- Every list page handles loading, error and empty states.
+
 ## Security rules (Lab 07, details: `docs/security-report.md`)
 - There is no login yet: everyone who reaches the API can change all data. Never widen who can reach it
   (keep `HOST` default `127.0.0.1` and the Host header check in `server/src/middleware/host-check.ts`).
