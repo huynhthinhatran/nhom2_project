@@ -43,7 +43,7 @@ labels, button texts and test selectors stay the same.
   (small inline SVGs, `aria-hidden`). Keep `fetchSuggestions`, the `useEffect` with the `active` flag, and
   `missingNote()`.
 - [x] 5. Delete `client/src/components/generated/` (mock data and v0 screen). Grep for leftover references.
-- [ ] 6. Add a "UI rules" section to `CLAUDE.md`.
+- [x] 6. Add a "UI rules" section to `CLAUDE.md`.
 - [ ] 7. Verify: `npm test -w client`, `npm run lint`, `npx tsc --noEmit -p client`, `npm run test:e2e`,
   Playwright MCP at 1280px and 375px (no horizontal scroll, visible focus), screenshots in
   `docs/ui/combined*.png`.
@@ -99,3 +99,5 @@ Text pairs need ≥ 4.5:1. Focus ring and input outlines are non-text UI and nee
 - Step 5 done: deleted `client/src/components/generated/` (`recipe-data.ts`, `suggestions-screen.tsx`).
   Grep finds no references to `generated/`, `recipe-data`, `SuggestionsScreen`, `lucide` or `@/lib` in
   `client/` or `e2e/`. `npx tsc --noEmit -p client` clean, client tests 8/8, lint clean.
+- Step 6 done: `CLAUDE.md` has a "UI rules" section (after Conventions) with the three rules word for
+  word. CLAUDE.md is 90 lines (limit 150).
