@@ -7,6 +7,7 @@ import {
   listRecipes,
   updateRecipe,
 } from '../services/recipe-service.js'
+import { markCooked } from '../services/cooked-service.js'
 import { MAX_INT, recipeSchema, type RecipeInput } from './recipe-schema.js'
 
 export const recipesRouter = Router()
@@ -66,6 +67,17 @@ recipesRouter.put('/:id', async (req, res) => {
     return
   }
   res.json(recipe)
+})
+
+// US-06: allowed for starter recipes too – cooking a recipe does not change it.
+recipesRouter.post('/:id/cooked', async (req, res) => {
+  const id = parseId(req.params.id)
+  const removed = id === null ? null : await markCooked(id)
+  if (removed === null) {
+    sendNotFound(res)
+    return
+  }
+  res.json({ removed })
 })
 
 recipesRouter.delete('/:id', async (req, res) => {
