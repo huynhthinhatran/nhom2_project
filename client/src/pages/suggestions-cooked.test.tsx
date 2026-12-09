@@ -1,0 +1,99 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Suggestion } from '../types/suggestion'
+import { SuggestionsPage } from './suggestions'
+
+// US-06 "I cooked this" on the Suggestions page (AC5).
+const OMELETTE: Suggestion = {
+  recipeId: 7,
+  name: 'Trứng xào cà chua',
+  isStarter: false,
+  complete: true,
+  missing: null,
+  uses: [
+    { name: 'trứng', expiresOn: '2026-12-02' },
+    { name: 'cà chua', expiresOn: '2026-12-03' },
+  ],
+}
+
+interface Call {
+  url: string
+  method: string
+}
+
+// GET /api/suggestions returns `lists` one after another; POST .../cooked returns `cooked`.
+function mockApi(lists: Suggestion[][], cooked: Response) {
+  const calls: Call[] = []
+  let listIndex = 0
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      const method = init?.method ?? 'GET'
+      calls.push({ url, method })
+      if (method === 'POST') return cooked.clone()
+      const list = lists[Math.min(listIndex, lists.length - 1)] ?? []
+      listIndex += 1
+      return Response.json(list)
+    }),
+  )
+  return calls
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('SuggestionsPage – I cooked this', () => {
+  it('shows an "I cooked this" button on every card, named after the recipe', async () => {
+    mockApi([[OMELETTE]], Response.json({ removed: [] }))
+
+    render(<SuggestionsPage />)
+
+    expect(
+      await screen.findByRole('button', { name: 'I cooked Trứng xào cà chua' }),
+    ).toHaveTextContent('I cooked this')
+  })
+
+  it('AC5: posts to the API, shows what was removed and reloads the suggestions', async () => {
+    const calls = mockApi(
+      [[OMELETTE], []],
+      Response.json({
+        removed: [
+          { id: 1, name: 'trứng', expiresOn: '2026-12-02' },
+          { id: 2, name: 'cà chua', expiresOn: '2026-12-03' },
+        ],
+      }),
+    )
+    render(<SuggestionsPage />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'I cooked Trứng xào cà chua' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Removed: trứng, cà chua')
+    expect(await screen.findByText('No recipe matches your ingredients yet')).toBeInTheDocument()
+    expect(calls).toContainEqual({ url: '/api/recipes/7/cooked', method: 'POST' })
+    expect(calls.filter((c) => c.method === 'GET')).toHaveLength(2)
+  })
+
+  it('says so when nothing was removed', async () => {
+    mockApi([[OMELETTE]], Response.json({ removed: [] }))
+    render(<SuggestionsPage />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'I cooked Trứng xào cà chua' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Nothing was removed')
+  })
+
+  it('shows the server error and keeps the card when the request fails', async () => {
+    mockApi([[OMELETTE]], Response.json({ error: 'Recipe not found' }, { status: 404 }))
+    render(<SuggestionsPage />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'I cooked Trứng xào cà chua' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Recipe not found')
+    const card = screen.getByText('Trứng xào cà chua').closest('li')
+    expect(card).not.toBeNull()
+    expect(
+      within(card as HTMLElement).getByRole('button', { name: 'I cooked Trứng xào cà chua' }),
+    ).toBeEnabled()
+  })
+})

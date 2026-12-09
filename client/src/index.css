@@ -191,6 +191,14 @@ legend {
   color: var(--color-error);
 }
 
+/* US-06: result of "I cooked this" */
+.notice {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
 /* ---------- Layout helpers ---------- */
 .actions,
 .ingredient-row {
@@ -427,4 +435,10 @@ legend {
   margin-top: var(--space-4);
   text-align: center;
   color: var(--color-text-muted);
+}
+
+/* US-06: "I cooked this" sits under the status line of each suggestion card */
+.cooked-button {
+  align-self: flex-start;
+  margin-top: var(--space-2);
 }
