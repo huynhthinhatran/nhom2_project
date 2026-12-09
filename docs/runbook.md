@@ -11,7 +11,7 @@
 | Frontend (local) | http://localhost:5173 (Vite dev server) |
 | Backend (local) | http://localhost:3000, listens on `127.0.0.1` by default |
 | API base path | `/api` – `/api/recipes`, `/api/pantry-items`, `/api/suggestions` |
-| Health check | **None yet.** There is no `/health` route. _TODO (Session 9): add one before deploying; the hosting platform needs it._ |
+| Health check | `GET /health` → 200 `{"status":"ok"}`. Mounted before `hostCheck`, so a platform health checker calling by internal address still gets 200 (added in PR #23) |
 | Database (local) | SQLite, `server/prisma/dev.db`, through Prisma |
 | Database (prod) | _TODO (Session 9): PostgreSQL (Neon / Supabase)_ |
 | Hosting | _TODO (Session 9): frontend and backend host, region, plan_ |

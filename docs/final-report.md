@@ -190,7 +190,7 @@ failing input, not approvals — for example `parseId` and id `0`, and a strict 
 ## 6. Deployment & operations
 
 _TODO (Session 9). Nothing is deployed yet. `docs/runbook.md` holds the local runbook and lists every
-field the deploy must fill: hosted URLs, PostgreSQL, a `/health` route (which does not exist yet),
+field the deploy must fill: hosted URLs, PostgreSQL, the public domain in `ALLOWED_HOSTS`,
 `ALLOWED_HOSTS` for the public domain, backups and rollback. The incident drill and
 `docs/postmortem.md` also belong here._
 
@@ -226,7 +226,7 @@ in `logs/tung.md`; the rest must be read off the PR list on GitHub._
   passes against an endpoint that returns nothing at all.
 - Edge cases are where agent code is weakest: id `0`, malformed dates, state lost on reload.
 
-**Next steps:** deploy with PostgreSQL (Session 9); add a `/health` route; upgrade to Prisma 7 in its
+**Next steps:** deploy with PostgreSQL (Session 9); upgrade to Prisma 7 in its
 own PR to clear the audit findings; `app.disable('x-powered-by')`; add login, and with it the
 ownership checks already written into CLAUDE.md.
 
