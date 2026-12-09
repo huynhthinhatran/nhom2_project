@@ -68,10 +68,10 @@ Try-out from the lab: change `res.status(400)` to `res.status(200)` in one route
 
 | | Manual (prompting step by step) | With `/test-and-fix` |
 |---|---|---|
-| Time | __ min | __ min |
-| Prompts typed | __ | 1 |
-| Test files touched | __ | 0 (blocked by the hook) |
-| Quality notes | __ | __ |
+| Time | not measured | 21 s (1 round, Tùng) |
+| Prompts typed | not measured | 1 |
+| Test files touched | not measured | 0 (blocked by the hook) |
+| Quality notes | not measured | restored the broken `recipes.ts:39`; tests, lint and `tsc` green, `server/test/` untouched |
 
 **Safety**
 - Must NOT edit tests or test config (`server/test/`, `e2e/`, `client/src/test/`, `*.test.ts(x)`,
@@ -125,8 +125,8 @@ Use the code-reviewer subagent on my branch.
 
 | | Manual review (read diff + checklist) | With `code-reviewer` |
 |---|---|---|
-| Time | __ min | __ min |
-| Real problems found | __ | __ |
+| Time | not measured | 45 s on the planted bugs; 1 min 6 s on US-04 (Tùng) |
+| Real problems found | not measured | planted bugs: 2 (`[HIGH] recipes.ts:54-55`, `[MED] recipes.ts:53`); US-04: 1 (`Intl.Collator('vi')` still separates names that differ only by case) |
 | Wrong findings (line does not exist / not a problem) | – | __ |
 | Lab test: planted `console.log` + unvalidated input caught? | – | __ / __ |
 
@@ -174,7 +174,7 @@ Take a screenshot of the final state.
 
 | | Manual (browser) | With Playwright MCP |
 |---|---|---|
-| Time for one flow + screenshot | __ min | __ min |
+| Time for one flow + screenshot | not measured | 2 min 37 s (My Ingredients CRUD); 3 min 27 s (US-04 Suggestions order) (Tùng) |
 | Notes | __ | __ |
 
 **Safety**
@@ -197,8 +197,9 @@ Take a screenshot of the final state.
 - Playwright MCP: one flow (add an ingredient, open Suggestions, screenshot) by hand, then with MCP.
 
 ## Tested on another member's machine
+Source: `logs/tung.md` (Lab 05 entry, PR #18). The manual side of the before/after tables was not measured.
 | Automation | Who | Result | Time | Unclear parts |
 |---|---|---|---|---|
-| `/test-and-fix` | __ | __ | __ | __ |
-| `code-reviewer` | __ | __ | __ | __ |
-| Playwright MCP | __ | __ | __ | __ |
+| `/test-and-fix` | Tùng (Windows + Git Bash) | fixed the planted break, tests/lint/tsc green, no test file touched | 21 s | – |
+| `code-reviewer` | Tùng | caught both planted bugs; on US-04 found the `Intl.Collator` case issue | 45 s / 1 min 6 s | `/agents` wizard is gone in his newer Claude Code, so he called `@agent-code-reviewer` directly; `base/us-04` was not on `origin`, used `963ab80` |
+| Playwright MCP | Tùng | checked My Ingredients CRUD and the US-04 order, screenshot taken | 2 min 37 s / 3 min 27 s | – |
