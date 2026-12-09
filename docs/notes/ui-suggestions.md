@@ -33,7 +33,7 @@ labels, button texts and test selectors stay the same.
 
 ## Steps (one commit each)
 - [x] 1. This plan.
-- [ ] 2. `client/src/styles/tokens.css` (light mode only): primary, accent, neutrals, semantic
+- [x] 2. `client/src/styles/tokens.css` (light mode only): primary, accent, neutrals, semantic
   success/warning/error, focus; 1 font family, 2 heading sizes, 1 body size; spacing 4/8/16/24/32px;
   radius. Import in `client/src/main.tsx` before `index.css`.
 - [ ] 3. Rewrite `client/src/index.css` using only tokens: body, single-column `main`, top tab bar,
@@ -65,5 +65,25 @@ labels, button texts and test selectors stay the same.
 - Full a11y/responsive audit and Lighthouse ≥ 90 (lab draft step 6).
 - Pantry count chip ("N ingredients in your pantry") on Suggestions; needs an extra API call.
 
+## Contrast check (step 2)
+WCAG 2.x ratios computed from the oklch values in `tokens.css` (oklch → sRGB → relative luminance).
+Text pairs need ≥ 4.5:1. Focus ring and input outlines are non-text UI and need ≥ 3:1.
+`--color-border` is decorative only (card outlines, dividers) and is not used to convey meaning.
+
+| Foreground | Background | Ratio | Min |
+|---|---|---|---|
+| text | bg / surface / surface-muted | 16.71 / 17.19 / 15.54 | 4.5 |
+| text-muted | bg / surface / surface-muted | 6.84 / 7.04 / 6.36 | 4.5 |
+| primary-contrast | primary | 10.20 | 4.5 |
+| primary | bg / surface | 10.20 / 10.50 | 4.5 |
+| accent-text | accent (amber badge) | 9.87 | 4.5 |
+| success | success-bg / surface | 8.41 / 9.65 | 4.5 |
+| warning | warning-bg / surface | 7.74 / 8.70 | 4.5 |
+| error | error-bg / surface / bg | 5.89 / 6.51 / 6.33 | 4.5 |
+| focus | bg / surface | 4.55 / 4.68 | 3 |
+| border-strong | surface / bg | 3.91 / 3.80 | 3 |
+
 ## Progress
-Step 1 done.
+- Step 1 done.
+- Step 2 done: `tokens.css` created and imported in `main.tsx` before `index.css`. Nothing uses the
+  tokens yet (that is step 3), so the UI looks the same. Client tests 8/8, lint clean.
