@@ -20,7 +20,7 @@ Counted from our own history (PRs #2–#13, `docs/notes/`, `logs/`, Lab 03 scree
 
 | Repeated task | Times so far (evidence) | Time each | Chosen type |
 |---|---|---|---|
-| Review a branch against the PRD and CLAUDE.md before the PR | 4 PRs needed it: #5 (4 review comments, 3 fix commits), #7 (2 comments), #12, #13 (open, no review yet). #7 had no reviewer available that week | __ min | **Subagent** (read-only) |
+| Review a branch against the PRD and CLAUDE.md before the PR | 4 PRs needed it: #5 (4 review comments, 3 fix commits), #7 (2 comments by Tùng, merged before they were answered), #12, #13 (open, no review yet) | __ min | **Subagent** (read-only) |
 | Run tests / lint / tsc, fix the source, run again | Every code PR lists these checks (#5, #7, #12); since Lab 04 every story is test-first (#13: "tests green, test file unchanged") | __ min | **Skill** `/test-and-fix` |
 | Open the app and check each AC by hand, take screenshots | US-01, US-02 (2 screenshots), US-05 (2 screenshots) | __ min | **MCP** (Playwright) |
 | Write the PR description with the AC table | #5, #7, #12, #13 | __ min | Not automated yet (idea: `/pr-description`) |

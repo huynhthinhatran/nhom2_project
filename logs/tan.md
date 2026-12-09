@@ -47,7 +47,9 @@
 - **What I checked:** AC1–AC3 of US-05 on a fresh database (3 starters, no Edit/Delete, 403 + recipe unchanged);
   `isStarter` sent by a client is ignored. AC4 needs US-03 (Suggestions) and is not testable yet.
 - **Team note:** no other member took a story this week, so I did US-02 and US-05 alone and merged my own PRs
-  after the US-02 review; US-05 had no reviewer.
+  after the US-02 review. *Correction (2026-12-09, pointed out by Trân):* US-05 did have a reviewer – Tùng
+  reviewed PR #7 (1 question on the `PUT /:id` check order, 1 suggestion on the Starter badge at 375 px), but the
+  PR was merged before I answered. Both comments are now answered on PR #7.
 - **What I learned:** read the whole diff even for "small" CSS fixes; check the existing schema before planning a migration.
 
 ### 2026-12-04 – Lab 04 Part C: tests for US-01/02/05 and review of the US-03 tests (Spec owner)
