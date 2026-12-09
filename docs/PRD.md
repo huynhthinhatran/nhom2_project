@@ -129,6 +129,7 @@ Starter recipes are written by the team in its own words and are read-only.
 
 ### Should
 - "I cooked this" button to remove used ingredients → specified as **US-06** below.
+- Pages usable on a 375 px wide phone screen.
 
 ### US-06 (Should) – "I cooked this"
 **As a** cook, **I want** to mark a suggested dish as cooked, **so that** the ingredients I used leave my list
@@ -149,7 +150,6 @@ Uses the same name matching and "usable" rules as US-03. A whole pantry item is 
 - **AC6:** **Given** a recipe misses a non-basic ingredient (not at home, or only expired), **then** its card has no
   "I cooked this" button, and a request for it returns 400 `Cannot mark as cooked: missing <names>` and removes
   nothing. (Added after the Lab 08 review: one click used to delete the other ingredients of an "Almost there" recipe.)
-- Pages usable on a 375 px wide phone screen.
 
 ### Could
 - Autocomplete for ingredient names.

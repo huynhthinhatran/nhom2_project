@@ -104,7 +104,8 @@ function SuggestionGroup({ id, title, subtitle, suggestions, busyId, onCooked }:
           <SuggestionCard
             key={s.recipeId}
             suggestion={s}
-            busy={busyId === s.recipeId}
+            // While one request runs, every button is disabled (the list reloads right after).
+            busy={busyId !== null}
             onCooked={onCooked}
           />
         ))}

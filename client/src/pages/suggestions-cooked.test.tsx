@@ -13,6 +13,15 @@ const PHO: Suggestion = {
   uses: [{ name: 'thịt bò', expiresOn: '2026-12-04' }],
 }
 
+const NOODLES: Suggestion = {
+  recipeId: 9,
+  name: 'Mì xào',
+  isStarter: false,
+  complete: true,
+  missing: null,
+  uses: [{ name: 'mì', expiresOn: '2026-12-05' }],
+}
+
 const OMELETTE: Suggestion = {
   recipeId: 7,
   name: 'Trứng xào cà chua',
@@ -129,5 +138,50 @@ describe('SuggestionsPage – I cooked this', () => {
     const card = screen.getByText('Phở bò').closest('li')
     expect(within(card as HTMLElement).queryByRole('button')).toBeNull()
     expect(screen.getAllByRole('button', { name: /^I cooked / })).toHaveLength(1)
+  })
+
+  it('disables every "I cooked this" button while a request is running', async () => {
+    let finish: (r: Response) => void = () => undefined
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) =>
+        init?.method === 'POST'
+          ? new Promise<Response>((resolve) => {
+              finish = resolve
+            })
+          : Response.json([OMELETTE, NOODLES]),
+      ),
+    )
+    render(<SuggestionsPage />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'I cooked Trứng xào cà chua' }))
+
+    expect(screen.getByRole('button', { name: 'I cooked Trứng xào cà chua' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'I cooked Mì xào' })).toBeDisabled()
+    finish(Response.json({ removed: [] }))
+    expect(await screen.findByRole('status')).toHaveTextContent('Nothing was removed')
+    expect(screen.getByRole('button', { name: 'I cooked Mì xào' })).toBeEnabled()
+  })
+
+  it('shows what was removed and an error when the reload after cooking fails', async () => {
+    let gets = 0
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        if (init?.method === 'POST') {
+          return Response.json({ removed: [{ id: 1, name: 'trứng', expiresOn: '2026-12-02' }] })
+        }
+        gets += 1
+        return gets === 1
+          ? Response.json([OMELETTE])
+          : Response.json({ error: 'Database is busy' }, { status: 500 })
+      }),
+    )
+    render(<SuggestionsPage />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'I cooked Trứng xào cà chua' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Removed: trứng')
+    expect(await screen.findByRole('alert')).toHaveTextContent(/./)
   })
 })
