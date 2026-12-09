@@ -1,0 +1,69 @@
+# UI – combined Option A shell + Option B suggestion cards: plan and progress
+
+Branch: `feat/ui-suggestions`. Source: Lab 06 Part B & C. Team vote: keep Option A's compact
+single-column top-tab shell (already in `client/src/app.tsx`) and use Option B's card grid with an amber
+"Expires dd/mm/yyyy" badge on Suggestions. Palette: sage green / warm cream / amber from
+`lab6_draft/source-option-b/globals.css`.
+
+The v0 mock in `client/src/components/generated/` uses Tailwind, lucide-react, an `@/lib` alias and mock
+data. Our client has none of these, so `tsc -p client` fails on the mock. We rebuild it in plain CSS with
+design tokens, connect it to the real APIs and delete the mock.
+
+Constraints: no change under `server/`, no test file changed, no new npm dependency. All headings,
+labels, button texts and test selectors stay the same.
+
+## Decisions
+- Suggestions groups: **"Ready to cook"** (complete) then **"Almost there"** (missing one), each its own
+  `<ul className="suggestion-list">`. Each complete card keeps the text "You have everything". A group
+  heading with the same text would break `getByText(/You have everything/)`, which must find exactly one
+  element. The team chose this option.
+- Grouping uses `filter(s => s.complete)` / `filter(s => !s.complete)`. US-04 already puts complete
+  suggestions first, so document order = API order. The order test (`.suggestion-list > li > strong`)
+  reads across both lists in document order.
+- Card: `<li class="suggestion-card">` with `<strong>{s.name}</strong>` as a direct child. Badges and the
+  status line are siblings of `<strong>`. Uses list stays `<ul><li>{name}: expires dd/mm/yyyy</li></ul>`.
+- Amber badge "Expires {soonest uses[].expiresOn as dd/mm/yyyy}" only when `uses` is not empty. "Starter"
+  badge only when `s.isStarter`. Mock fields minutes, servings and category are dropped (not in the API).
+- Status line: complete → check icon + "You have everything". Missing → dot + `Missing: x` or
+  `Missing: x (expired)`.
+- Empty state keeps "No recipe matches your ingredients yet" and adds a short hint. Loading and error
+  states stay as they are.
+- `tokens.css` is the only place with colour values (oklch, from globals.css). Lightness is adjusted where
+  needed so every text/background pair reaches ≥ 4.5:1.
+
+## Steps (one commit each)
+- [x] 1. This plan.
+- [ ] 2. `client/src/styles/tokens.css` (light mode only): primary, accent, neutrals, semantic
+  success/warning/error, focus; 1 font family, 2 heading sizes, 1 body size; spacing 4/8/16/24/32px;
+  radius. Import in `client/src/main.tsx` before `index.css`.
+- [ ] 3. Rewrite `client/src/index.css` using only tokens: body, single-column `main`, top tab bar,
+  buttons with `:focus-visible`, inputs/labels, fieldset, `.error`, recipe/pantry rows, `.starter-badge`,
+  suggestion card classes (grid: 1 column on mobile, 2 at ≥ 640px).
+- [ ] 4. Rewrite `client/src/pages/suggestions.tsx` with the card UI. Add `client/src/components/icons.tsx`
+  (small inline SVGs, `aria-hidden`). Keep `fetchSuggestions`, the `useEffect` with the `active` flag, and
+  `missingNote()`.
+- [ ] 5. Delete `client/src/components/generated/` (mock data and v0 screen). Grep for leftover references.
+- [ ] 6. Add a "UI rules" section to `CLAUDE.md`.
+- [ ] 7. Verify: `npm test -w client`, `npm run lint`, `npx tsc --noEmit -p client`, `npm run test:e2e`,
+  Playwright MCP at 1280px and 375px (no horizontal scroll, visible focus), screenshots in
+  `docs/ui/combined*.png`.
+
+## Files
+- New: `client/src/styles/tokens.css`, `client/src/components/icons.tsx`, this note.
+- Changed: `client/src/main.tsx`, `client/src/index.css`, `client/src/pages/suggestions.tsx`, `CLAUDE.md`.
+  `app.tsx` and the Recipes/My Ingredients components get class names only, if needed.
+- Deleted: `client/src/components/generated/suggestions-screen.tsx`, `client/src/components/generated/recipe-data.ts`.
+- Not touched: `server/**`, every `*.test.ts(x)` / `*.spec.ts`, `package.json` files.
+
+## Verification
+- Client Vitest 8/8 and E2E 2/2 stay green.
+- Lint and tsc clean. `grep -rE "#[0-9a-fA-F]{3,6}|rgb\(|oklch\(" client/src --exclude=tokens.css` finds nothing.
+- Playwright MCP: Suggestions with real data shows both groups, the amber badge, and the Starter badge only
+  on starter recipes; layout fits at 375px.
+
+## Follow-ups (not in scope)
+- Full a11y/responsive audit and Lighthouse ≥ 90 (lab draft step 6).
+- Pantry count chip ("N ingredients in your pantry") on Suggestions; needs an extra API call.
+
+## Progress
+Step 1 done.
