@@ -33,7 +33,7 @@ async function addRecipe(name: string, ingredientNames: string[]): Promise<numbe
 }
 
 async function cooked(recipeId: number | string) {
-  return request(app).post(`/api/recipes/${recipeId}/cooked`)
+  return request(app).post(`/api/recipes/${recipeId}/cooked`).send({})
 }
 
 async function pantryNames(): Promise<string[]> {
@@ -157,5 +157,29 @@ describe('US-06 – I cooked this (POST /api/recipes/:id/cooked)', () => {
     expect(res.status).toBe(200)
     expect(res.body).toEqual({ removed: [] })
     expect(await pantryNames()).toEqual(['thịt bò 2026-12-05'])
+  })
+
+  // AI review finding 1 (Lab 08): a form on another website could call this endpoint.
+  it('rejects a cross-site HTML form post (CSRF) with 415 and removes nothing', async () => {
+    await addPantryItem('trứng', '2026-12-05')
+    const id = await addRecipe('Trứng chiên', ['trứng'])
+
+    const res = await request(app)
+      .post(`/api/recipes/${id}/cooked`)
+      .set('Origin', 'https://evil.example')
+      .set('Content-Type', 'application/x-www-form-urlencoded')
+      .send('x=1')
+
+    expect(res.status).toBe(415)
+    expect(res.body).toEqual({ error: 'Content-Type must be application/json' })
+    expect(await pantryNames()).toEqual(['trứng 2026-12-05'])
+  })
+
+  it('rejects a post without a body with 415', async () => {
+    const id = await addRecipe('Trứng chiên', ['trứng'])
+
+    const res = await request(app).post(`/api/recipes/${id}/cooked`)
+
+    expect(res.status).toBe(415)
   })
 })

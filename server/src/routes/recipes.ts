@@ -71,6 +71,12 @@ recipesRouter.put('/:id', async (req, res) => {
 
 // US-06: allowed for starter recipes too – cooking a recipe does not change it.
 recipesRouter.post('/:id/cooked', async (req, res) => {
+  // No body is needed, but a JSON body is required: an HTML form on another site can only send
+  // form or text bodies without a CORS preflight, so this blocks cross-site requests (CSRF).
+  if (!req.is('application/json')) {
+    res.status(415).json({ error: 'Content-Type must be application/json' })
+    return
+  }
   const id = parseId(req.params.id)
   const removed = id === null ? null : await markCooked(id)
   if (removed === null) {

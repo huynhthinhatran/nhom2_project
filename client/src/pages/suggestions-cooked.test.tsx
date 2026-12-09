@@ -96,4 +96,19 @@ describe('SuggestionsPage – I cooked this', () => {
       within(card as HTMLElement).getByRole('button', { name: 'I cooked Trứng xào cà chua' }),
     ).toBeEnabled()
   })
+
+  it('sends a JSON body, so the server can reject cross-site form posts', async () => {
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) =>
+      init?.method === 'POST' ? Response.json({ removed: [] }) : Response.json([OMELETTE]),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(<SuggestionsPage />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'I cooked Trứng xào cà chua' }))
+
+    await screen.findByRole('status')
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
+    expect(post?.[1]?.headers).toEqual({ 'Content-Type': 'application/json' })
+    expect(post?.[1]?.body).toBe('{}')
+  })
 })
