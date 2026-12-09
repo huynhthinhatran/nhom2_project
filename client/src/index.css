@@ -200,9 +200,14 @@ legend {
   margin-bottom: var(--space-3);
 }
 
-.ingredient-row > input {
+/* Each ingredient row: two labelled fields side by side, Remove aligned with the inputs. */
+.ingredient-row {
+  align-items: flex-end;
+}
+
+.ingredient-row > label {
   flex: 1 1 140px;
-  width: auto;
+  margin-bottom: 0;
 }
 
 .pre-wrap {

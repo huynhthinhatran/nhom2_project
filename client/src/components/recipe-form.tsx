@@ -103,21 +103,30 @@ export function RecipeForm({ recipe, onSave, onCancel }: RecipeFormProps) {
       </label>
       <fieldset>
         <legend>Ingredients</legend>
-        {rows.map((row) => (
+        {rows.map((row, index) => (
           <div key={row.key} className="ingredient-row">
-            <input
-              aria-label="Ingredient name"
-              placeholder="Name"
-              value={row.name}
-              onChange={(event) => changeRow(row.key, { name: event.target.value })}
-            />
-            <input
-              aria-label="Ingredient amount"
-              placeholder="Amount (optional)"
-              value={row.amount}
-              onChange={(event) => changeRow(row.key, { amount: event.target.value })}
-            />
-            <button type="button" onClick={() => removeRow(row.key)}>Remove</button>
+            <label>
+              Ingredient name
+              <input
+                value={row.name}
+                onChange={(event) => changeRow(row.key, { name: event.target.value })}
+              />
+            </label>
+            <label>
+              Ingredient amount
+              <input
+                placeholder="optional"
+                value={row.amount}
+                onChange={(event) => changeRow(row.key, { amount: event.target.value })}
+              />
+            </label>
+            <button
+              type="button"
+              aria-label={`Remove ingredient ${index + 1}`}
+              onClick={() => removeRow(row.key)}
+            >
+              Remove
+            </button>
           </div>
         ))}
         <button type="button" onClick={addRow}>Add ingredient</button>

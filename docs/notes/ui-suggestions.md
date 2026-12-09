@@ -134,6 +134,30 @@ hành lá 12/12, thịt bò 10/12, hành tây 20/12, cà chua 05/12 = expired).
 
 Screenshots: `docs/ui/combined-desktop.png`, `docs/ui/combined-mobile-375.png` (Suggestions tab).
 
-Open item: the 5 test ingredients are still in the local `dev.db` (pantry was empty before). Deleting
-them through the API was blocked by the agent's permission check; delete them in My Ingredients or allow
-the cleanup.
+The 5 ingredients stay in the local `dev.db` on purpose: the team keeps them as demo data for the MVP
+checkpoint (decision 09/12/2026).
+
+## Accessibility audit (Lab 06 Part C, 09/12/2026)
+Scope: `client/src`. Line numbers are from before the fixes.
+
+Passes: colour contrast (all token pairs ≥ 4.5:1 text, ≥ 3:1 UI, table above); visible focus ring on
+every button/input/textarea (`:focus-visible`, tab bar fixed in step 7); heading order h1 "Recipe Book" →
+h2 page/form title → h3 groups/sections, no skipped levels; visible `<label>` on Name, Cook time,
+Servings, Steps, Expiry date; errors use `role="alert"`; SVG icons are `aria-hidden`; `<html lang>` set.
+
+| # | Where | Issue | Severity | Status |
+|---|---|---|---|---|
+| 1 | `client/src/components/recipe-form.tsx:108-119` | Ingredient name/amount inputs had no visible label (only `aria-label` + placeholder, which disappears when typing). Breaks the CLAUDE.md UI rule. | Medium | Fixed: wrapped in visible `<label>`s with the same accessible names "Ingredient name" / "Ingredient amount" (E2E unchanged and green). |
+| 2 | `client/src/components/recipe-form.tsx:120` | Every row's button is named just "Remove"; a screen reader can't tell rows apart. | Low | Fixed: `aria-label="Remove ingredient N"` (still contains the visible word "Remove", WCAG 2.5.3). |
+| 3 | `client/src/app.tsx:14` | Main `<nav>` had no accessible name. | Low | Fixed: `aria-label="Main"`. |
+| 4 | `client/src/components/recipe-list.tsx:19-23`, `pantry-item-list.tsx:33-34` | "View" / "Edit" / "Delete" repeat on every row without the item name. | Low | Follow-up: adding the name changes button names the E2E test targets; needs team OK. |
+| 5 | `recipes.tsx:104`, `my-ingredients.tsx:74`, `suggestions.tsx:112` | "Loading…" is not announced (no `role="status"`). | Low | Follow-up. |
+| 6 | `suggestions.tsx:35` | Dish name on a card is `<strong>`, not a heading, so heading navigation skips dishes. | Low | Follow-up: tests select `.suggestion-list > li > strong`; changing it needs a test change. |
+| 7 | `suggestions.tsx:78` | Group count is a bare number ("2") with no context for screen readers. | Low | Follow-up: add visually hidden "recipes". |
+| 8 | `pantry-item-list.tsx:23` | While editing, the inline form repeats the labels "Name" / "Expiry date" of the add form above. | Low | Follow-up. |
+| 9 | `recipe-form.tsx:129`, `pantry-item-form.tsx:57` | Validation error is not linked to its field (`aria-invalid` / `aria-describedby`). | Low | Follow-up. |
+| 10 | `client/index.html:2` | `lang="en"` while recipe and ingredient names are Vietnamese. | Info | Follow-up: mark Vietnamese text with `lang="vi"` if needed. |
+
+Checks after the fixes: client 8/8, server 28/28, lint clean, `tsc -p client` clean, E2E 2/2; no change
+under `server/`, in test files or `package*.json`. Playwright MCP at 375px: recipe form fits (no
+horizontal scroll), labels visible, accessible names confirmed in the accessibility snapshot.
