@@ -78,12 +78,16 @@ recipesRouter.post('/:id/cooked', async (req, res) => {
     return
   }
   const id = parseId(req.params.id)
-  const removed = id === null ? null : await markCooked(id)
-  if (removed === null) {
+  const outcome = id === null ? null : await markCooked(id)
+  if (outcome === null || outcome.kind === 'not-found') {
     sendNotFound(res)
     return
   }
-  res.json({ removed })
+  if (outcome.kind === 'incomplete') {
+    res.status(400).json({ error: `Cannot mark as cooked: missing ${outcome.missing.join(', ')}` })
+    return
+  }
+  res.json({ removed: outcome.removed })
 })
 
 recipesRouter.delete('/:id', async (req, res) => {

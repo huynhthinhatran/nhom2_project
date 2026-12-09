@@ -4,6 +4,7 @@ import request from 'supertest'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { app } from '../src/app.js'
 import { prisma } from '../src/prisma-client.js'
+import { BASICS, matchKey } from '../src/services/suggestion-rules.js'
 
 interface PantryItem {
   id: number
@@ -97,15 +98,19 @@ describe('US-06 – I cooked this (POST /api/recipes/:id/cooked)', () => {
     expect(await pantryNames()).toEqual([])
   })
 
-  it('AC3: does not remove expired items', async () => {
+  it('AC3: does not remove an expired item, removes the usable one with the same name', async () => {
     await addPantryItem('trứng', '2026-12-05')
     await addPantryItem('cà chua', '2026-11-30')
+    await addPantryItem('cà chua', '2026-12-04')
     const id = await addRecipe('Trứng xào cà chua', ['trứng', 'cà chua'])
 
     const res = await cooked(id)
 
     expect(res.status).toBe(200)
-    expect((res.body as CookedResult).removed.map((i) => i.name)).toEqual(['trứng'])
+    expect((res.body as CookedResult).removed.map((i) => `${i.name} ${i.expiresOn}`).sort()).toEqual([
+      'cà chua 2026-12-04',
+      'trứng 2026-12-05',
+    ])
     expect(await pantryNames()).toEqual(['cà chua 2026-11-30'])
   })
 
@@ -115,7 +120,33 @@ describe('US-06 – I cooked this (POST /api/recipes/:id/cooked)', () => {
 
     const res = await cooked(id)
 
+    expect(res.status).toBe(200)
     expect((res.body as CookedResult).removed).toHaveLength(1)
+    expect(await pantryNames()).toEqual([])
+  })
+
+  it('AC3: "today" is the date in Vietnam, not UTC (00:30 on 02/12 in Vietnam is still 01/12 in UTC)', async () => {
+    vi.setSystemTime(new Date('2026-12-02T00:30:00+07:00'))
+    await addPantryItem('trứng', '2026-12-01')
+    const id = await addRecipe('Trứng chiên', ['trứng'])
+
+    const res = await cooked(id)
+
+    // In Vietnam the egg expired yesterday, so the recipe cannot be cooked (AC6).
+    expect(res.status).toBe(400)
+    expect(await pantryNames()).toEqual(['trứng 2026-12-01'])
+  })
+
+  it('AC2: two items with the same name and the same earliest date – only one is removed', async () => {
+    await addPantryItem('trứng', '2026-12-03')
+    await addPantryItem('trứng', '2026-12-03')
+    const id = await addRecipe('Trứng chiên', ['trứng'])
+
+    const res = await cooked(id)
+
+    expect(res.status).toBe(200)
+    expect((res.body as CookedResult).removed).toHaveLength(1)
+    expect(await pantryNames()).toEqual(['trứng 2026-12-03'])
   })
 
   it('works for starter recipes (cooking does not change the recipe)', async () => {
@@ -124,12 +155,18 @@ describe('US-06 – I cooked this (POST /api/recipes/:id/cooked)', () => {
       include: { ingredients: true },
     })
     expect(starter).not.toBeNull()
-    const firstIngredient = starter?.ingredients[0]?.name ?? ''
-    await addPantryItem(firstIngredient, '2026-12-05')
+    const basicKeys = new Set(BASICS.map(matchKey))
+    const needed = (starter?.ingredients ?? [])
+      .map((i) => i.name)
+      .filter((name) => !basicKeys.has(matchKey(name)))
+    expect(needed.length).toBeGreaterThan(0)
+    for (const name of needed) await addPantryItem(name, '2026-12-05')
 
     const res = await cooked(starter?.id ?? 0)
 
     expect(res.status).toBe(200)
+    expect((res.body as CookedResult).removed.map((i) => i.name).sort()).toEqual([...needed].sort())
+    expect(await pantryNames()).toEqual([])
     expect(await prisma.recipe.count({ where: { id: starter?.id } })).toBe(1)
   })
 
@@ -148,15 +185,39 @@ describe('US-06 – I cooked this (POST /api/recipes/:id/cooked)', () => {
     expect(res.status).toBe(404)
   })
 
-  it('returns an empty list when nothing in the pantry matches', async () => {
+  it('AC6: a recipe that misses one ingredient returns 400 and removes nothing', async () => {
     await addPantryItem('thịt bò', '2026-12-05')
-    const id = await addRecipe('Trứng chiên', ['trứng'])
+    await addPantryItem('hành', '2026-12-04')
+    const id = await addRecipe('Phở bò', ['thịt bò', 'hành', 'bánh phở'])
+
+    const res = await cooked(id)
+
+    expect(res.status).toBe(400)
+    expect(res.body).toEqual({ error: 'Cannot mark as cooked: missing bánh phở' })
+    expect(await pantryNames()).toEqual(['thịt bò 2026-12-05', 'hành 2026-12-04'])
+  })
+
+  it('AC6: an ingredient that is only expired counts as missing', async () => {
+    await addPantryItem('trứng', '2026-12-05')
+    await addPantryItem('cà chua', '2026-11-30')
+    const id = await addRecipe('Trứng xào cà chua', ['trứng', 'cà chua'])
+
+    const res = await cooked(id)
+
+    expect(res.status).toBe(400)
+    expect(res.body).toEqual({ error: 'Cannot mark as cooked: missing cà chua' })
+    expect(await pantryNames()).toEqual(['trứng 2026-12-05', 'cà chua 2026-11-30'])
+  })
+
+  it('a recipe that only needs basics returns an empty list', async () => {
+    await addPantryItem('muối', '2026-12-05')
+    const id = await addRecipe('Cơm trắng', ['gạo', 'muối'])
 
     const res = await cooked(id)
 
     expect(res.status).toBe(200)
     expect(res.body).toEqual({ removed: [] })
-    expect(await pantryNames()).toEqual(['thịt bò 2026-12-05'])
+    expect(await pantryNames()).toEqual(['muối 2026-12-05'])
   })
 
   // AI review finding 1 (Lab 08): a form on another website could call this endpoint.

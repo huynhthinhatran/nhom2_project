@@ -22,7 +22,8 @@ function soonestExpiry(uses: Suggestion['uses']): string | null {
 interface CardProps {
   suggestion: Suggestion
   busy: boolean
-  onCooked: (s: Suggestion) => void
+  // Only "Ready to cook" cards get the button (US-06 AC6).
+  onCooked?: (s: Suggestion) => void
 }
 
 function SuggestionCard({ suggestion: s, busy, onCooked }: CardProps) {
@@ -63,15 +64,17 @@ function SuggestionCard({ suggestion: s, busy, onCooked }: CardProps) {
           <span className="missing">{missingNote(s.missing)}</span>
         </div>
       )}
-      <button
-        type="button"
-        className="cooked-button"
-        aria-label={`I cooked ${s.name}`}
-        disabled={busy}
-        onClick={() => onCooked(s)}
-      >
-        I cooked this
-      </button>
+      {onCooked !== undefined && (
+        <button
+          type="button"
+          className="cooked-button"
+          aria-label={`I cooked ${s.name}`}
+          disabled={busy}
+          onClick={() => onCooked(s)}
+        >
+          I cooked this
+        </button>
+      )}
     </li>
   )
 }
@@ -82,7 +85,7 @@ interface GroupProps {
   subtitle: string
   suggestions: Suggestion[]
   busyId: number | null
-  onCooked: (s: Suggestion) => void
+  onCooked?: (s: Suggestion) => void
 }
 
 function SuggestionGroup({ id, title, subtitle, suggestions, busyId, onCooked }: GroupProps) {
@@ -186,7 +189,6 @@ export function SuggestionsPage() {
             subtitle="Just one ingredient missing"
             suggestions={suggestions.filter((s) => s.missing !== null)}
             busyId={busyId}
-            onCooked={(s) => void handleCooked(s)}
           />
           <p className="suggestion-note">
             Within each group, recipes whose ingredients expire soonest come first.

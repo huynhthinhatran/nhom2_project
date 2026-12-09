@@ -4,6 +4,15 @@ import type { Suggestion } from '../types/suggestion'
 import { SuggestionsPage } from './suggestions'
 
 // US-06 "I cooked this" on the Suggestions page (AC5).
+const PHO: Suggestion = {
+  recipeId: 8,
+  name: 'Phở bò',
+  isStarter: false,
+  complete: false,
+  missing: { name: 'bánh phở', reason: 'not-available' },
+  uses: [{ name: 'thịt bò', expiresOn: '2026-12-04' }],
+}
+
 const OMELETTE: Suggestion = {
   recipeId: 7,
   name: 'Trứng xào cà chua',
@@ -44,7 +53,7 @@ afterEach(() => {
 })
 
 describe('SuggestionsPage – I cooked this', () => {
-  it('shows an "I cooked this" button on every card, named after the recipe', async () => {
+  it('shows an "I cooked this" button on a "Ready to cook" card, named after the recipe', async () => {
     mockApi([[OMELETTE]], Response.json({ removed: [] }))
 
     render(<SuggestionsPage />)
@@ -110,5 +119,15 @@ describe('SuggestionsPage – I cooked this', () => {
     const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
     expect(post?.[1]?.headers).toEqual({ 'Content-Type': 'application/json' })
     expect(post?.[1]?.body).toBe('{}')
+  })
+
+  it('AC6: an "Almost there" card has no "I cooked this" button', async () => {
+    mockApi([[OMELETTE, PHO]], Response.json({ removed: [] }))
+    render(<SuggestionsPage />)
+
+    await screen.findByText('Phở bò')
+    const card = screen.getByText('Phở bò').closest('li')
+    expect(within(card as HTMLElement).queryByRole('button')).toBeNull()
+    expect(screen.getAllByRole('button', { name: /^I cooked / })).toHaveLength(1)
   })
 })
