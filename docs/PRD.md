@@ -170,6 +170,8 @@ client.
 ## 6. Non-functional requirements (measurable)
 - Every API validation error returns HTTP 400 with `{ "error": "<message>" }`; an unknown id returns 404.
 - Dates are shown as dd/mm/yyyy.
+- Size limits (Lab 07, security): names (recipe, ingredient, pantry item) ≤ 100 characters after trimming, steps ≤
+  5000, ingredient amount ≤ 50, at most 50 ingredients per recipe. Longer input → HTTP 400 and nothing is saved.
 
 ## 7. Out of scope (Won't, v1)
 - Login and user accounts (Session 7 at the earliest).
