@@ -44,7 +44,7 @@ labels, button texts and test selectors stay the same.
   `missingNote()`.
 - [x] 5. Delete `client/src/components/generated/` (mock data and v0 screen). Grep for leftover references.
 - [x] 6. Add a "UI rules" section to `CLAUDE.md`.
-- [ ] 7. Verify: `npm test -w client`, `npm run lint`, `npx tsc --noEmit -p client`, `npm run test:e2e`,
+- [x] 7. Verify: `npm test -w client`, `npm run lint`, `npx tsc --noEmit -p client`, `npm run test:e2e`,
   Playwright MCP at 1280px and 375px (no horizontal scroll, visible focus), screenshots in
   `docs/ui/combined*.png`.
 
@@ -101,3 +101,39 @@ Text pairs need ≥ 4.5:1. Focus ring and input outlines are non-text UI and nee
   `client/` or `e2e/`. `npx tsc --noEmit -p client` clean, client tests 8/8, lint clean.
 - Step 6 done: `CLAUDE.md` has a "UI rules" section (after Conventions) with the three rules word for
   word. CLAUDE.md is 90 lines (limit 150).
+- Step 7 done: see "Verification results" below. The browser check found 3 problems in the step-3 CSS,
+  fixed in `index.css` only:
+  1. Tab focus ring was clipped by the tab bar's `overflow-x: auto` → ring drawn inside (`outline-offset: -2px`).
+  2. At 375px the three tabs wrapped onto two lines → `flex-wrap: nowrap` plus tighter tab padding ≤ 420px.
+  3. At 375px pantry names broke one letter per line (`min-width: 0` + `overflow-wrap: anywhere`) →
+     `.recipe-name, .pantry-name { flex: 1 1 120px }` so the buttons wrap below instead.
+
+## Verification results (step 7, 09/12/2026, Windows, local dev.db)
+| Check | Result |
+|---|---|
+| `npm test` | client 8/8, server 28/28 |
+| `npm run lint` | clean |
+| `npx tsc --noEmit -p client` | clean |
+| `npm run test:e2e` | 2/2 (smoke, recipe CRUD) |
+| `git diff --stat main -- server/` | empty |
+| Test files (`*.test.ts(x)`, `*.spec.ts`) vs main | unchanged |
+| `package*.json` vs main | unchanged (no new dependency) |
+| Colour literals outside `tokens.css` | none |
+| Browser console (all tabs, both sizes) | 0 errors, 0 warnings |
+
+Playwright MCP, real API data: 5 ingredients added through the My Ingredients form (trứng 11/12,
+hành lá 12/12, thịt bò 10/12, hành tây 20/12, cà chua 05/12 = expired).
+
+| Check | 1280px | 375px |
+|---|---|---|
+| Recipes tab | 3 starter recipes, Starter badges, "New recipe" | fits; tabs on one line |
+| My Ingredients tab | labelled form, rows sorted by expiry | fits after fix 3 |
+| Suggestions tab | "Ready to cook": Trứng chiên hành lá. "Almost there": Bò xào hành tây (Missing: tỏi), Canh cà chua trứng (Missing: cà chua (expired), amber tone). Amber "Expires" badge = soonest used date. Starter badge on all 3 (all are starter recipes). Two-column grid. | one column |
+| Horizontal overflow | none (full-page screenshot 1280 wide) | none (full-page screenshots 375 or 360 wide = 375 minus vertical scrollbar) |
+| Visible Tab focus | nav tabs (after fix 1) and buttons show a green ring | same CSS |
+
+Screenshots: `docs/ui/combined-desktop.png`, `docs/ui/combined-mobile-375.png` (Suggestions tab).
+
+Open item: the 5 test ingredients are still in the local `dev.db` (pantry was empty before). Deleting
+them through the API was blocked by the agent's permission check; delete them in My Ingredients or allow
+the cleanup.

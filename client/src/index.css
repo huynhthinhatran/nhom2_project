@@ -56,6 +56,7 @@ main > h1 {
 }
 
 main > nav.actions {
+  flex-wrap: nowrap;
   gap: var(--space-1);
   margin-bottom: var(--space-4);
   border-bottom: 1px solid var(--color-border);
@@ -73,9 +74,21 @@ main > nav.actions button {
   white-space: nowrap;
 }
 
+/* Narrow phones: tighter tabs so all three fit on one line at 375px. */
+@media (max-width: 420px) {
+  main > nav.actions button {
+    padding: var(--space-2);
+  }
+}
+
 main > nav.actions button:hover {
   background: transparent;
   color: var(--color-text);
+}
+
+/* The tab bar scrolls sideways (overflow-x), which clips an outer outline: draw the ring inside. */
+main > nav.actions button:focus-visible {
+  outline-offset: -2px;
 }
 
 main > nav.actions button[aria-current='page'] {
@@ -223,9 +236,11 @@ legend {
   border-bottom: 0;
 }
 
+/* A real basis keeps names readable: on narrow screens the buttons wrap to the next line
+   instead of squeezing the name to one letter per line. */
 .recipe-name,
 .pantry-name {
-  flex: 1;
+  flex: 1 1 120px;
   min-width: 0;
   font-weight: 600;
   overflow-wrap: anywhere;
