@@ -6,7 +6,7 @@ Branch: `sec/scan-and-fix` (from `main` at `c2722d8`, after US-04). Template: `T
 | Tool | Command | Date | # findings |
 |------|---------|------|-----------|
 | Semgrep 1.188.0 | `semgrep scan --config <semgrep-rules: javascript, typescript, generic, yaml, json, html>` (543 rules, see note) | 2026-12-09 | 59 → 56 after the fixes (0 real issues left) |
-| Semgrep in CI | `semgrep scan --config auto --error` (new `security` job) | on the PR | see the Actions run of this PR |
+| Semgrep in CI | `semgrep scan --config auto --error` (new `security` job, 261 rules, 93 files) | 2026-12-09 | 0 after the fixes – [Actions run 48206505602](https://github.com/huynhthinhatran/nhom2_project/actions/runs/48206505602) |
 | npm audit | `npm audit --workspaces` | 2026-12-09 | 4 high (one chain in the Prisma CLI) |
 | Manual / agent review | security-review prompt from the lab + the 5 manual checks, each one verified with a request | 2026-12-09 | 7 checked, 3 real issues |
 
@@ -167,7 +167,7 @@ if (!allowed.has(hostname)) {          // localhost, 127.0.0.1, [::1] + ALLOWED_
 ## 4. Prevention
 - **Security scan in CI:** `.github/workflows/ci.yml`, job `security` (container `semgrep/semgrep`,
   `semgrep scan --config auto --error`). It is **not required** yet; make it a required check in branch protection
-  once it is green on `main`.
+  once it is green on `main` (it is already green on this PR: 0 findings).
 - **npm audit in CI:** step `npm audit --audit-level=high` in the `test` job, with `continue-on-error: true` until the
   Prisma 7 upgrade (finding 5). Then remove `continue-on-error`.
 - **New security rules in CLAUDE.md:** section "Security rules" (network exposure, ownership checks when login is
