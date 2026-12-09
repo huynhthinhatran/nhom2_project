@@ -27,6 +27,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Lab 07. High: fails on high/critical advisories. continue-on-error for now: the 4 high
+      # advisories are in the Prisma CLI (deepmerge-ts, effect) and only Prisma 7 fixes them.
+      # See docs/security-report.md. Remove continue-on-error after the Prisma 7 upgrade.
+      - name: npm audit (high and above)
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
       - name: Prisma generate + migrate deploy
         working-directory: server
         run: |
@@ -52,3 +59,13 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  # Lab 07: SAST. --error fails the job when Semgrep finds something.
+  # Not a required check yet; make it required in branch protection once the findings are cleaned up.
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: semgrep scan --config auto --error
