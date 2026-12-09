@@ -42,7 +42,7 @@ labels, button texts and test selectors stay the same.
 - [x] 4. Rewrite `client/src/pages/suggestions.tsx` with the card UI. Add `client/src/components/icons.tsx`
   (small inline SVGs, `aria-hidden`). Keep `fetchSuggestions`, the `useEffect` with the `active` flag, and
   `missingNote()`.
-- [ ] 5. Delete `client/src/components/generated/` (mock data and v0 screen). Grep for leftover references.
+- [x] 5. Delete `client/src/components/generated/` (mock data and v0 screen). Grep for leftover references.
 - [ ] 6. Add a "UI rules" section to `CLAUDE.md`.
 - [ ] 7. Verify: `npm test -w client`, `npm run lint`, `npx tsc --noEmit -p client`, `npm run test:e2e`,
   Playwright MCP at 1280px and 375px (no horizontal scroll, visible focus), screenshots in
@@ -96,3 +96,6 @@ Text pairs need ≥ 4.5:1. Focus ring and input outlines are non-text UI and nee
   badge only when `isStarter`, and a status line. Expired missing ingredients use the warning tone.
   Added `components/icons.tsx` (Clock, Check, Pot; `aria-hidden`). Client tests 8/8, lint clean, no
   test file changed. `tsc -p client` errors remain only in `components/generated/` (removed in step 5).
+- Step 5 done: deleted `client/src/components/generated/` (`recipe-data.ts`, `suggestions-screen.tsx`).
+  Grep finds no references to `generated/`, `recipe-data`, `SuggestionsScreen`, `lucide` or `@/lib` in
+  `client/` or `e2e/`. `npx tsc --noEmit -p client` clean, client tests 8/8, lint clean.
