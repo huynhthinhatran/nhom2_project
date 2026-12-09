@@ -72,3 +72,60 @@
 - **What I learned:** a green test is not proof; breaking the code on purpose shows whether the test can fail.
   In E2E, a "not visible" check right after a reload is almost always green.
 - **Rule added to CLAUDE.md:** "Never hard-code values from test data in application code."
+
+### 2026-12-04 – Lab 05: automations (PR #15) and US-04 Order suggestions (PR #16)
+- **Goal:** turn what we repeat most into project automations, and build US-04 test-first with them.
+- **What the agent did:**
+  - PR #15: `/test-and-fix` skill, `code-reviewer` subagent and Playwright MCP, with the evidence from PRs #2–#13
+    and safety notes in `docs/automations.md`. Safety is in hooks, not only in the prompt:
+    `protect-test-files.mjs` blocks edits to tests, `reviewer-readonly.mjs` only allows read-only commands.
+  - PR #16: US-04 in 3 steps – plan, failing tests (7 API + 5 pure + 2 client), then a pure
+    `suggestion-order.ts` used by `listSuggestions()`. No test file changed after the tests were committed.
+- **What I checked:** the two hooks with sample tool calls (15/15 and 25/25 cases, e.g. `git push`, `sed -i`,
+  reading `.env` blocked); US-04 tests red before the code and green after; CI on PR #16 (server 28/28,
+  client 8/8, E2E 1/1).
+- **What was wrong / what I changed:**
+  - The agent's sandbox could not download the Prisma engine, so it ran the server tests once with an in-memory
+    stand-in for Prisma. Only CI (real SQLite) counts as the real result; I recorded both separately.
+  - US-04 was a stacked branch (on #13 + #15), so the review base had to be marked (`base/us-04`).
+  - Not finished by me: the before/after stopwatch times in `docs/automations.md` and the "Automations used"
+    part of PR #16. Tùng cross-tested the three automations on Windows (his log); his `code-reviewer` run found
+    that `Intl.Collator('vi')` in `suggestion-order.ts` still separates names that differ only by case,
+    although the comment says it ignores case. Follow-up.
+- **What I learned:** a rule written only in the prompt can be ignored; a hook that blocks the tool call cannot.
+
+### 2026-12-09 – Lab 06: review of the new UI (PR #20, Tùng)
+- **Goal:** Tùng built the Lab 06 UI (two generated options, combined design, tokens, a11y fixes) and asked me
+  to review it.
+- **What I checked (with the agent):** merged PR #20 into `main` locally – no conflict, client 12/12,
+  server 28/28; no file under `server/` or `package*.json` changed; v0 mock data removed and the real API
+  used; no hex colours in components (only `tokens.css`); SVG icons are `aria-hidden`.
+- **What was wrong / what I changed:** every ingredient row had the same labels ("Ingredient name"), so a screen
+  reader could not tell rows apart → line comment on PR #20; Tùng numbered the labels (`dc143eb`) and I
+  approved. The Lighthouse screenshot is still missing from the PR description.
+- **Still open (my part as Product owner):** turn the MVP checkpoint feedback into GitHub issues with the label
+  `mvp-feedback`.
+- **What I learned:** accessibility checks need the case with two or more rows; with one row the problem
+  does not show.
+
+### 2026-12-09 – Lab 07: security scan and fixes (PR #19)
+- **Goal:** scan the repo (Semgrep, npm audit, manual review), triage every finding, fix at least 3 at the root
+  cause, and add security checks to CI and rules to CLAUDE.md.
+- **Key prompt:** the review prompt from the lab (injection, access control, secrets, XSS, CORS, validation,
+  error messages), then "Fix this issue … smallest change that removes the root cause. Add a test."
+- **What the agent did:** branch `sec/scan-and-fix`, 4 fixes with tests (commits `2b72ce2`, `dda1687`,
+  `83cd4c3`, `4332e6b`), Semgrep job + `npm audit` in CI, Security rules in CLAUDE.md,
+  `docs/security-report.md` with the triage table.
+- **What I checked:** every finding was proved with a request before and after the fix (foreign `Host` header
+  200 → 403; 90 000-character steps 201 → 400). I approved the plan and the size limits before any code
+  (limits added to PRD section 6). CI: `semgrep --config auto` 0 findings, tests and E2E pass.
+- **What was wrong / what I changed:**
+  - `semgrep.dev` was blocked on our network, so `--config auto` failed locally; we ran the open rules offline
+    and let CI run the real `--config auto`. 56 local findings were noise (i18n, `^` versions) – explained in
+    the report instead of silenced.
+  - Listening on 127.0.0.1 broke nothing in tests but would have broken the Vite proxy where `localhost`
+    resolves to `::1`; the proxy target was changed to `127.0.0.1` and the E2E run again.
+  - `npm audit` (4 high in the Prisma CLI) can only be fixed by Prisma 7; an `overrides` attempt broke
+    `npm install` and was reverted. Kept as "Later" with the reason; the CI step has `continue-on-error`.
+- **What I learned:** with no login, "who can reach the API" is the access control: binding to 127.0.0.1 is not
+  enough on its own, because DNS rebinding lets any website reach it through the user's browser.
