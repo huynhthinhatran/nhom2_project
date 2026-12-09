@@ -24,7 +24,7 @@ Dropped: duplicates, tests of a library, tests that only lock in today's output.
 | 6 | POST without ingredients → 400 | not in the PRD (scaffold rule) | Drop: protects no AC |
 | 7 | cookTimeMinutes 0 / -1 / 1.5 → 400 | not in the PRD | Drop: mostly tests zod |
 | 8 | GET `/api/recipes/999999` → 404 | PRD §6 | Drop: already checked inside case 4 |
-| 9 | Broken JSON body → 400 | PRD §6 | Drop for now: follow-up |
+| 9 | Broken JSON body → 400 | PRD §6 | Added after review (Tùng, PR #14): `recipes-api.test.ts` |
 | 10 | POST "trứng" 2026-12-03 → 201 and it is in the list | US-02 AC1 | Keep |
 | 11 | Empty expiry date or 2026-02-30 → 400, nothing saved | US-02 AC2 | Keep (one test) |
 | 12 | DELETE ingredient → 204, row gone from DB, second DELETE → 404 | US-02 AC3 | Keep |
@@ -85,5 +85,4 @@ with a driver adapter (not committed). CI on the PR is the real check.
 
 ## Follow-ups (not in scope)
 - E2E for the Suggestions flow (add ingredients → see a suggestion), the real value of the app.
-- Broken JSON body → 400 (PRD §6), case 9.
 - Give the E2E server its own DB locally instead of `dev.db`.

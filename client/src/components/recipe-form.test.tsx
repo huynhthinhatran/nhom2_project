@@ -8,7 +8,7 @@ describe('RecipeForm – US-01', () => {
     render(<RecipeForm onSave={onSave} onCancel={() => {}} />)
 
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: '   ' } })
-    fireEvent.change(screen.getByLabelText('Ingredient name'), { target: { value: 'trứng' } })
+    fireEvent.change(screen.getByLabelText('Ingredient name 1'), { target: { value: 'trứng' } })
     fireEvent.change(screen.getByLabelText('Steps'), { target: { value: 'Chiên trứng.' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 

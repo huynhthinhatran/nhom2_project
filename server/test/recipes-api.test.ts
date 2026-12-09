@@ -154,3 +154,19 @@ describe('PUT and DELETE on a starter recipe – US-05', () => {
     expect(await findStarter('Canh cà chua trứng')).toEqual(before)
   })
 })
+
+describe('Broken JSON body – PRD section 6 (case 9)', () => {
+  it('POST with invalid JSON returns 400 with the generic message and saves nothing', async () => {
+    const before = await request(app).get('/api/recipes')
+
+    const res = await request(app)
+      .post('/api/recipes')
+      .set('Content-Type', 'application/json')
+      .send('{"name": "Trứng chiên",')
+
+    expect(res.status).toBe(400)
+    expect(res.body).toEqual({ error: 'Invalid request body or URL' })
+    const after = await request(app).get('/api/recipes')
+    expect(after.body).toEqual(before.body)
+  })
+})
