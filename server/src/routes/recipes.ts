@@ -7,6 +7,7 @@ import {
   listRecipes,
   updateRecipe,
 } from '../services/recipe-service.js'
+import { markCooked } from '../services/cooked-service.js'
 import { MAX_INT, recipeSchema, type RecipeInput } from './recipe-schema.js'
 
 export const recipesRouter = Router()
@@ -66,6 +67,27 @@ recipesRouter.put('/:id', async (req, res) => {
     return
   }
   res.json(recipe)
+})
+
+// US-06: allowed for starter recipes too – cooking a recipe does not change it.
+recipesRouter.post('/:id/cooked', async (req, res) => {
+  // No body is needed, but a JSON body is required: an HTML form on another site can only send
+  // form or text bodies without a CORS preflight, so this blocks cross-site requests (CSRF).
+  if (!req.is('application/json')) {
+    res.status(415).json({ error: 'Content-Type must be application/json' })
+    return
+  }
+  const id = parseId(req.params.id)
+  const outcome = id === null ? null : await markCooked(id)
+  if (outcome === null || outcome.kind === 'not-found') {
+    sendNotFound(res)
+    return
+  }
+  if (outcome.kind === 'incomplete') {
+    res.status(400).json({ error: `Cannot mark as cooked: missing ${outcome.missing.join(', ')}` })
+    return
+  }
+  res.json({ removed: outcome.removed })
 })
 
 recipesRouter.delete('/:id', async (req, res) => {

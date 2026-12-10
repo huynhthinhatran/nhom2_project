@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { markRecipeCooked } from '../api/recipes'
 import { fetchSuggestions } from '../api/suggestions'
 import { CheckIcon, ClockIcon, PotIcon } from '../components/icons'
 import type { Suggestion } from '../types/suggestion'
@@ -18,7 +19,14 @@ function soonestExpiry(uses: Suggestion['uses']): string | null {
   )
 }
 
-function SuggestionCard({ suggestion: s }: { suggestion: Suggestion }) {
+interface CardProps {
+  suggestion: Suggestion
+  busy: boolean
+  // Only "Ready to cook" cards get the button (US-06 AC6).
+  onCooked?: (s: Suggestion) => void
+}
+
+function SuggestionCard({ suggestion: s, busy, onCooked }: CardProps) {
   const soonest = soonestExpiry(s.uses)
   return (
     <li className="suggestion-card">
@@ -56,6 +64,17 @@ function SuggestionCard({ suggestion: s }: { suggestion: Suggestion }) {
           <span className="missing">{missingNote(s.missing)}</span>
         </div>
       )}
+      {onCooked !== undefined && (
+        <button
+          type="button"
+          className="cooked-button"
+          aria-label={`I cooked ${s.name}`}
+          disabled={busy}
+          onClick={() => onCooked(s)}
+        >
+          I cooked this
+        </button>
+      )}
     </li>
   )
 }
@@ -65,9 +84,11 @@ interface GroupProps {
   title: string
   subtitle: string
   suggestions: Suggestion[]
+  busyId: number | null
+  onCooked?: (s: Suggestion) => void
 }
 
-function SuggestionGroup({ id, title, subtitle, suggestions }: GroupProps) {
+function SuggestionGroup({ id, title, subtitle, suggestions, busyId, onCooked }: GroupProps) {
   if (suggestions.length === 0) return null
   return (
     <section className="suggestion-group" aria-labelledby={id}>
@@ -80,7 +101,13 @@ function SuggestionGroup({ id, title, subtitle, suggestions }: GroupProps) {
       </div>
       <ul className="suggestion-list">
         {suggestions.map((s) => (
-          <SuggestionCard key={s.recipeId} suggestion={s} />
+          <SuggestionCard
+            key={s.recipeId}
+            suggestion={s}
+            // While one request runs, every button is disabled (the list reloads right after).
+            busy={busyId !== null}
+            onCooked={onCooked}
+          />
         ))}
       </ul>
     </section>
@@ -90,25 +117,51 @@ function SuggestionGroup({ id, title, subtitle, suggestions }: GroupProps) {
 export function SuggestionsPage() {
   const [suggestions, setSuggestions] = useState<Suggestion[] | null>(null)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [busyId, setBusyId] = useState<number | null>(null)
+
+  const load = useCallback(async (isActive: () => boolean = () => true) => {
+    try {
+      const loaded = await fetchSuggestions()
+      if (isActive()) setSuggestions(loaded)
+    } catch (cause: unknown) {
+      if (isActive()) setError(cause instanceof Error ? cause.message : 'Something went wrong')
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
-    fetchSuggestions()
-      .then((loaded) => {
-        if (active) setSuggestions(loaded)
-      })
-      .catch((cause: unknown) => {
-        if (active) setError(cause instanceof Error ? cause.message : 'Something went wrong')
-      })
+    void load(() => active)
     return () => {
       active = false
     }
-  }, [])
+  }, [load])
+
+  // US-06: remove the used ingredients, say which, then reload (the list may change).
+  async function handleCooked(s: Suggestion) {
+    setBusyId(s.recipeId)
+    setError('')
+    setNotice('')
+    try {
+      const { removed } = await markRecipeCooked(s.recipeId)
+      setNotice(
+        removed.length === 0
+          ? 'Nothing was removed from My Ingredients'
+          : `Removed: ${removed.map((item) => item.name).join(', ')}`,
+      )
+      await load()
+    } catch (cause: unknown) {
+      setError(cause instanceof Error ? cause.message : 'Something went wrong')
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   return (
     <section>
       <h2>Suggestions</h2>
       {error !== '' && <p className="error" role="alert">{error}</p>}
+      {notice !== '' && <p className="notice" role="status">{notice}</p>}
       {suggestions === null ? (
         error === '' && <p>Loading…</p>
       ) : suggestions.length === 0 ? (
@@ -128,12 +181,15 @@ export function SuggestionsPage() {
             title="Ready to cook"
             subtitle="Every ingredient is at home"
             suggestions={suggestions.filter((s) => s.missing === null)}
+            busyId={busyId}
+            onCooked={(s) => void handleCooked(s)}
           />
           <SuggestionGroup
             id="almost-heading"
             title="Almost there"
             subtitle="Just one ingredient missing"
             suggestions={suggestions.filter((s) => s.missing !== null)}
+            busyId={busyId}
           />
           <p className="suggestion-note">
             Within each group, recipes whose ingredients expire soonest come first.

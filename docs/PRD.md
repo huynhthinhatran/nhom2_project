@@ -128,8 +128,28 @@ Starter recipes are written by the team in its own words and are read-only.
   same way as my own recipes.
 
 ### Should
-- "I cooked this" button to remove used ingredients.
+- "I cooked this" button to remove used ingredients → specified as **US-06** below.
 - Pages usable on a 375 px wide phone screen.
+
+### US-06 (Should) – "I cooked this"
+**As a** cook, **I want** to mark a suggested dish as cooked, **so that** the ingredients I used leave my list
+without deleting them one by one.
+
+Uses the same name matching and "usable" rules as US-03. A whole pantry item is removed (amounts are free text).
+
+- **AC1:** **Given** I have "trứng" (05/12) and "cà chua" (03/12), and a recipe needs "trứng" + "cà chua" + "muối",
+  **when** I click "I cooked this", **then** "trứng" and "cà chua" are removed from My Ingredients and basics are not touched.
+- **AC2:** **Given** I have "trứng" twice (03/12 and 06/12), **when** I click "I cooked this" on a recipe that needs
+  "trứng", **then** only the 03/12 item (the one the suggestion used) is removed.
+- **AC3:** **Given** I have an expired "cà chua" and a usable one, **when** I click "I cooked this", **then** only the usable
+  one is removed and the expired one stays.
+- **AC4:** **Given** a recipe id that does not exist, **when** the request is sent, **then** the API returns 404 and
+  nothing is removed.
+- **AC5:** **Given** I clicked "I cooked this", **when** the request succeeds, **then** I see "Removed: <names>" and the
+  suggestions list is reloaded.
+- **AC6:** **Given** a recipe misses a non-basic ingredient (not at home, or only expired), **then** its card has no
+  "I cooked this" button, and a request for it returns 400 `Cannot mark as cooked: missing <names>` and removes
+  nothing. (Added after the Lab 08 review: one click used to delete the other ingredients of an "Almost there" recipe.)
 
 ### Could
 - Autocomplete for ingredient names.
