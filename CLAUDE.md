@@ -104,3 +104,4 @@ Templates/               # course templates – do not edit
 - Do not refactor or restyle files that the current story does not need. List such ideas as follow-ups.
 - Keep the approved plan and progress for each story in `docs/notes/us-XX.md`.
 - Never change or delete tests to make them pass without asking.
+- Never hard-code values from test data in application code (no special cases for test names or ids).
