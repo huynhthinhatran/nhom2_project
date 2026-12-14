@@ -77,6 +77,71 @@
     case, despite the comment saying otherwise.
   - The `base/us-04` ref was missing on `origin`, so I used `963ab80` as the review base.
 
+### 2026-12-09 – Lab 06: Combined UI, design tokens and accessibility (PR #20)
+- **Goal:** integrate the voted UI (Option A top-tab shell + Option B suggestion cards) into the real app,
+  with a mini design system and no new dependencies, keeping every existing test green.
+- **Key prompt(s):**
+  - "Follow CLAUDE.md and Lab 06 (Part B & C) … Show me a numbered step-by-step plan and file list first …
+    Wait for my approval before editing code." Then "Go ahead with step N only … Stop after step N."
+  - Constraints in the prompt: no change under `server/`, no change to existing test files, no Tailwind /
+    lucide-react, keep exact headings, labels and test selectors.
+- **What the agent did:** on `feat/ui-suggestions`, one commit per step: `client/src/styles/tokens.css`
+  (only place with colours), `index.css` rewritten with tokens only, Suggestions card UI ("Ready to cook" /
+  "Almost there", amber "Expires" badge, Starter badge only when `isStarter`), deleted the v0 mock
+  (`components/generated/`), "UI rules" in `CLAUDE.md`, then an a11y audit and fixes.
+- **What I checked:**
+  - Plan before code; every step's diff; `npm test`, `npm run lint`, `npx tsc --noEmit -p client`,
+    `npm run test:e2e` after the steps.
+  - `git diff --stat main -- server/` empty, no existing test file or `package*.json` changed.
+  - Contrast: all token text pairs ≥ 4.5:1 (computed from the oklch values).
+  - Playwright MCP at 1280px and 375px with real data; Lighthouse Accessibility = 100 on `localhost:5173`.
+- **What was wrong / what I changed:**
+  - A test conflict: a group heading "You have everything" would make `getByText(/You have everything/)` match
+    twice → I chose the heading "Ready to cook".
+  - The browser check found 3 CSS bugs the tests could not see: tab focus ring clipped by `overflow-x`, tabs
+    wrapping to two lines at 375px, pantry names breaking one letter per line.
+  - Ingredient row inputs had no visible label → visible labels; after a PR review comment they became
+    "Ingredient name N" / "Ingredient amount N" so screen readers can tell rows apart without editing the E2E test.
+  - The cleanup of my demo pantry data was blocked by the agent's permission check; we kept the 5 items as
+    MVP demo data instead of bypassing it.
+- **What I learned:** unit tests do not catch layout and focus problems; a real-browser check at 375px is needed.
+
+### 2026-12-09 – Lab 07: Reviewing the security PR (PR #19) and the test PR (PR #14)
+- **Goal:** review the team's security fixes and the US-01/02/05 test PR before they reach `main`.
+- **What I reviewed:**
+  - **PR #19 (Lab 07, security):** 15 files, the 3 new test files (`network-config`, `host-check-api`,
+    `input-limits-api`) and `docs/security-report.md`, after the branch was synced with `main` (`5c90422`).
+    2 line comments: `hostCheck()` reads `ALLOWED_HOSTS` only once at import (question for deployment), and
+    `[correctness]` in `recipe-schema.ts` `.trim()` runs before `.max()`, so a body with many spaces still passes
+    zod. Approved: the 4 fixes go to the root cause, have tests, and CI `test` + `security` were green.
+  - **PR #14 (tests):** requested changes for 3 points – wrong base branch (`feat/us-03-suggestions`), missing
+    latest `main`, and `recipe-form.test.tsx` using `getByLabelText('Ingredient name')` (exact match), which
+    would fail after the labels were numbered in PR #20. Approved on 10/12 after all 3 were fixed.
+- **What was wrong:** my prediction for PR #14 was right – the test went red as soon as `main` was merged
+  (recorded as bug 1 in `docs/bug-hunt.md`).
+- **What I learned:** reviewing a PR means checking it against the *current* `main`, not only its own diff.
+
+### 2026-12-09 – Lab 08: Human review of PR #21 (US-06 "I cooked this")
+- **Goal:** in-team Lab 08 Part A – review the test files and AC1–AC5 of PR #21 **without AI**, timed, so the
+  team could compare human and AI review.
+- **What I did:** read `docs/PRD.md` (US-06), `server/test/cooked-api.test.ts` and
+  `client/src/pages/suggestions-cooked.test.tsx`; 4 line comments tagged `[tests]`, submitted as "Comment".
+  Time: **18:42–18:53 (11 min)**.
+  1. `cooked-api.test.ts:118` – AC3 "expires today" checked only the length of `removed`, not status 200 or the DB.
+  2. `cooked-api.test.ts:132-133` – starter-recipe test did not check that the ingredient was removed.
+  3. `cooked-api.test.ts:160` – missing edge cases: "Almost there" recipe, two items with the same earliest
+     date, Vietnam midnight boundary.
+  4. `suggestions-cooked.test.tsx:86` – no test for the disabled state while the POST is pending, or for
+     "POST ok, reload fails".
+- **Result:** the author judged all 4 valid (rows 6–9 in `docs/review-comparison.md`), none of them found by
+  the AI review. All were fixed in PR #21 (`da414a1`, `c541c99`); I re-read the new tests and approved.
+  After merge on `main`: client 24/24, server 79/79 on my machine.
+- **What was wrong:** my edge case 1 assumed "Almost there" should still remove the present ingredients; the
+  team decided the opposite (new AC6: only a complete recipe can be cooked, 400 otherwise). A test idea is
+  only as good as the business rule behind it.
+- **Exit ticket (my rule):** I do not trust an AI review that says "the tests look fine" because it counted
+  tests per AC; I read the assertions and check the DB side-effects myself.
+
 ---
 
 ## Final reflection (Session 10, ~1 page)
