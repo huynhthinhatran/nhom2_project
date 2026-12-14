@@ -68,3 +68,10 @@ All 11 were fixed in PR #21 (commits `88242f9`, `da414a1`, `c541c99`, `0d3a7af`)
    it as human and over-rated human review.
 5. **Ask the AI for confident findings only.** With that instruction it gave 4 comments, all valid, in about 5 minutes –
    cheap enough to run on every PR as a first pass before the human review.
+
+## 6. Exit tickets (1 personal rule each)
+- **Tùng:** I do not trust an AI review that says "the tests look fine" because it counted tests per AC; I read
+  the assertions and check the DB side-effects myself (rows 6–9: 4 weak or missing tests the AI review missed).
+- **Tân:** _to add_
+- **Trân:** _to add_
+- **Thiện:** _to add_
